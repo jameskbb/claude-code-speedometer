@@ -20,8 +20,9 @@ for s in scripts/*.sh; do
 done
 
 if command -v claude >/dev/null 2>&1; then
-  claude plugin validate . >/dev/null || { echo "FAIL: plugin manifest"; fail=1; }
-  claude plugin test . || { echo "FAIL: tests"; fail=1; }
+  claude plugin validate plugins/gauge-cluster --strict --profile directory >/dev/null || { echo "FAIL: plugin manifest"; fail=1; }
+  claude plugin validate . >/dev/null || { echo "FAIL: marketplace manifest"; fail=1; }
+  bash scripts/test.sh || { echo "FAIL: tests"; fail=1; }
 else
   echo "SKIP: claude not on PATH; manifest and tests not run"
 fi

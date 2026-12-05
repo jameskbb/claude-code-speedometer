@@ -1,6 +1,6 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { BIG, bigGlass, glassCells, SMALL, smallGlass } from '../hooks/themes/hourglass'
+import { BIG, bigGlass, glassCells, SMALL, smallGlass } from '../plugins/gauge-cluster/hooks/themes/hourglass'
 
 const PANE = {
   plugin: 'gauge-cluster',

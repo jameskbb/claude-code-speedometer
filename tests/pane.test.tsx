@@ -1,6 +1,6 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { afterWorking, bind, barCells, categoryOf, dialCells, dialRows, dials, faceCells, FR, FW, minorCells, MJ, MN, parseHours, project, resolveTheme, slotOf, sources, SR, SW, sweepCells, tachCells, THEMES, workingMs } from '../hooks/register'
+import { afterWorking, bind, barCells, categoryOf, dialCells, dialRows, dials, faceCells, FR, FW, minorCells, MJ, MN, parseHours, project, resolveTheme, slotOf, sources, SR, SW, sweepCells, tachCells, THEMES, workingMs } from '../plugins/gauge-cluster/hooks/register'
 
 const PANE = {
   plugin: 'gauge-cluster',

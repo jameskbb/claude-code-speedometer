@@ -1,6 +1,6 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { barometerCells, BW, HW, hygrometerCells, thermometerCells, TR, TW } from '../hooks/themes/weather-station'
+import { barometerCells, BW, HW, hygrometerCells, thermometerCells, TR, TW } from '../plugins/gauge-cluster/hooks/themes/weather-station'
 
 const PANE = {
   plugin: 'gauge-cluster',

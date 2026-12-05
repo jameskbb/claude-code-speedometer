@@ -1,6 +1,6 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { AR, AW, leftArcCells, mode, revCells, rightArcCells, RW, theme } from '../hooks/themes/hex-supercar'
+import { AR, AW, leftArcCells, mode, revCells, rightArcCells, RW, theme } from '../plugins/gauge-cluster/hooks/themes/hex-supercar'
 
 const PANE = {
   plugin: 'gauge-cluster',

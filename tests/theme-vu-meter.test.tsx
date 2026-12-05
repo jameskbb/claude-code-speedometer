@@ -1,6 +1,6 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { knobCells, ladderCells, LR, LW, meterCells, VR, VW } from '../hooks/themes/vu-meter'
+import { knobCells, ladderCells, LR, LW, meterCells, VR, VW } from '../plugins/gauge-cluster/hooks/themes/vu-meter'
 
 const PANE = {
   plugin: 'gauge-cluster',

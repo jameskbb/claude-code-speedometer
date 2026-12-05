@@ -1,6 +1,6 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { AROWS, AW, health, heartsCells } from '../hooks/themes/retro-arcade'
+import { AROWS, AW, health, heartsCells } from '../plugins/gauge-cluster/hooks/themes/retro-arcade'
 
 const PANE = {
   plugin: 'gauge-cluster',

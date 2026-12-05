@@ -39,7 +39,7 @@ The plugin keeps one value, `history`, in the private key-value store Claude
 Code gives each plugin. For each rate-limit window it holds up to 300
 readings, each a time and a percent used, and drops any reading older than
 24 hours. It is used only to project the
-[burn-rate warnings](README.md#burn-rate-warnings). A reading is added at
+[burn-rate warnings](https://github.com/jameskbb/claude-code-speedometer#burn-rate-warnings). A reading is added at
 most once a minute, from the 5-hour and weekly figures Claude Code itself
 reports. The store holds no prompts, replies, project names or account
 data.
@@ -86,4 +86,4 @@ version.
 
 Questions about this policy or the plugin's data handling: open an issue at
 <https://github.com/jameskbb/claude-code-speedometer/issues>. Report a
-security problem privately as described in [SECURITY.md](SECURITY.md).
+security problem privately as described in [SECURITY.md](https://github.com/jameskbb/claude-code-speedometer/blob/main/SECURITY.md).

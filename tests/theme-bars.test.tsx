@@ -1,6 +1,6 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { theme } from '../hooks/themes/bars'
+import { theme } from '../plugins/gauge-cluster/hooks/themes/bars'
 
 const PANE = {
   plugin: 'gauge-cluster',

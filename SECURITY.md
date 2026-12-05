@@ -3,7 +3,7 @@
 ## Supported versions
 
 Only the latest released version of the gauge-cluster plugin (the `version` in
-[`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) on `main`)
+[`plugins/gauge-cluster/.claude-plugin/plugin.json`](plugins/gauge-cluster/.claude-plugin/plugin.json) on `main`)
 receives security fixes.
 
 ## Reporting a vulnerability
@@ -21,9 +21,9 @@ advisory is published with credit to you unless you ask otherwise.
 ## Scope
 
 In scope: the code in this repository, chiefly
-[`hooks/register.tsx`](hooks/register.tsx) and
-[`hooks/themes/`](hooks/themes/). Examples: the plugin reading, keeping or showing anything
-beyond what [PRIVACY.md](PRIVACY.md) lists.
+[`plugins/gauge-cluster/hooks/register.tsx`](plugins/gauge-cluster/hooks/register.tsx) and
+[`plugins/gauge-cluster/hooks/themes/`](plugins/gauge-cluster/hooks/themes/). Examples: the plugin reading, keeping or showing anything
+beyond what [PRIVACY.md](plugins/gauge-cluster/PRIVACY.md) lists.
 
 Out of scope: Claude Code itself and Anthropic's services (report those to
 Anthropic).

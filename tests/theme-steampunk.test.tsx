@@ -1,6 +1,6 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { BW, boilerCells, GH, GW, valveCells, whistleCells } from '../hooks/themes/steampunk'
+import { BW, boilerCells, GH, GW, valveCells, whistleCells } from '../plugins/gauge-cluster/hooks/themes/steampunk'
 
 const PANE = {
   plugin: 'gauge-cluster',

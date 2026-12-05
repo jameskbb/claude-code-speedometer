@@ -1,8 +1,8 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { dials } from '../hooks/register'
+import { dials } from '../plugins/gauge-cluster/hooks/register'
 
-import { clusterCells, CR, CW, rallyCells, mainCells, smallCells, tachCells } from '../hooks/themes/nineties-rally'
+import { clusterCells, CR, CW, rallyCells, mainCells, smallCells, tachCells } from '../plugins/gauge-cluster/hooks/themes/nineties-rally'
 
 const PANE = {
   plugin: 'gauge-cluster',

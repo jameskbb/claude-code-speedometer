@@ -1,8 +1,8 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { dials } from '../hooks/register'
+import { dials } from '../plugins/gauge-cluster/hooks/register'
 
-import { moment, rowCells, RR, RW, theme, TUBES } from '../hooks/themes/chrono-console'
+import { moment, rowCells, RR, RW, theme, TUBES } from '../plugins/gauge-cluster/hooks/themes/chrono-console'
 
 const PANE = {
   plugin: 'gauge-cluster',

@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/jameskbb/claude-code-speedometer/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/jameskbb/claude-code-speedometer/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI"></a>
-  <a href=".claude-plugin/plugin.json"><img alt="Version" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjameskbb%2Fclaude-code-speedometer%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&style=for-the-badge&logo=github&logoColor=white&label=Version&color=2e6b4e"></a>
+  <a href="plugins/gauge-cluster/.claude-plugin/plugin.json"><img alt="Version" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjameskbb%2Fclaude-code-speedometer%2Fmain%2Fplugins%2Fgauge-cluster%2F.claude-plugin%2Fplugin.json&query=%24.version&style=for-the-badge&logo=github&logoColor=white&label=Version&color=2e6b4e"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/jameskbb/claude-code-speedometer?style=for-the-badge&color=blue&label=License"></a>
   <a href="#install"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-555555?style=for-the-badge"></a>
 </p>
@@ -43,7 +43,7 @@ The 5-hour and weekly windows are the figures Claude Code itself reports. The pl
 
 ## What it reads, writes and sends
 
-Everything below is in [`hooks/register.tsx`](hooks/register.tsx); `claude plugin validate .` lists the same calls. The plugin runs no processes, makes no network requests and sends no telemetry. Nothing it reads leaves your machine.
+Everything below is in [`plugins/gauge-cluster/hooks/register.tsx`](plugins/gauge-cluster/hooks/register.tsx); `claude plugin validate plugins/gauge-cluster` lists the same calls. The plugin runs no processes, makes no network requests and sends no telemetry. Nothing it reads leaves your machine.
 
 ### From the session
 
@@ -419,18 +419,19 @@ Upgrading from 0.9 or earlier: the per-model weekly window and the **Read per-mo
 ## Development
 
 ```
+claude plugin validate plugins/gauge-cluster
 claude plugin validate .
-claude plugin test .
+scripts/test.sh
 scripts/check.sh
 ```
 
-`scripts/check.sh` runs both, a public-safety scan, and a check that the README lists every cluster under its category. A new cluster is a `ThemeDef` in its own file under `hooks/themes/` (importing only from `kit.tsx`), a line in `hooks/themes/index.ts`, an option in `.claude-plugin/plugin.json`, a `tests/theme-<id>.test.tsx`, and an entry in the gallery. Clusters draw only their gauges, and evoke the original through layout, shape and colour rather than logos or wordmarks.
+The plugin itself is the folder `plugins/gauge-cluster`; the repository root holds the marketplace, this README and its images, the tests and the checks. `scripts/test.sh` runs the tests in `tests/` with `claude plugin test`, against a staged copy of the plugin, so the tests never ship with it. `scripts/check.sh` runs all of these, a public-safety scan, and a check that the README lists every cluster under its category. A new cluster is a `ThemeDef` in its own file under `plugins/gauge-cluster/hooks/themes/` (importing only from `kit.tsx`), a line in its `index.ts`, an option in `plugins/gauge-cluster/.claude-plugin/plugin.json`, a `tests/theme-<id>.test.tsx`, and an entry in the gallery. Clusters draw only their gauges, and evoke the original through layout, shape and colour rather than logos or wordmarks.
 
 Vehicle, film and series names are trademarks of their owners and are used only to say which dashboard a cluster is modelled on. This project is not affiliated with or endorsed by any of them.
 
 ## Privacy
 
-The plugin collects nothing for its developer and sends no telemetry. [PRIVACY.md](PRIVACY.md) is the privacy policy: what it reads, what it keeps on your machine and for how long, and how to delete it.
+The plugin collects nothing for its developer and sends no telemetry. [PRIVACY.md](plugins/gauge-cluster/PRIVACY.md) is the privacy policy: what it reads, what it keeps on your machine and for how long, and how to delete it.
 
 ## Support
 

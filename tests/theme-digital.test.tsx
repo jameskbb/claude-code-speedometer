@@ -1,6 +1,6 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { NH, readoutCells, theme, TILE } from '../hooks/themes/digital'
+import { NH, readoutCells, theme, TILE } from '../plugins/gauge-cluster/hooks/themes/digital'
 
 const PANE = {
   plugin: 'gauge-cluster',

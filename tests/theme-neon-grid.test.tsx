@@ -1,6 +1,6 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { bigRing, FLOOR, floorCells, FR, thirdRing, RB, ringCells, RS, sideRing } from '../hooks/themes/neon-grid'
+import { bigRing, FLOOR, floorCells, FR, thirdRing, RB, ringCells, RS, sideRing } from '../plugins/gauge-cluster/hooks/themes/neon-grid'
 
 const PANE = {
   plugin: 'gauge-cluster',

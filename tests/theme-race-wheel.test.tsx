@@ -1,6 +1,6 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { gripCells, GR, GW, lcdCells, LW, MR, MW, rotaryCells, RW, theme, wheelCells } from '../hooks/themes/race-wheel'
+import { gripCells, GR, GW, lcdCells, LW, MR, MW, rotaryCells, RW, theme, wheelCells } from '../plugins/gauge-cluster/hooks/themes/race-wheel'
 
 const PANE = {
   plugin: 'gauge-cluster',

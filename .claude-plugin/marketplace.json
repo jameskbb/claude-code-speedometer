@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "gauge-cluster",
-      "source": "./"
+      "source": "./plugins/gauge-cluster"
     }
   ]
 }

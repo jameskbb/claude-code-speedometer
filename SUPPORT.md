@@ -11,7 +11,7 @@ Gauge cluster (`gauge-cluster`) is supported through GitHub, in this repository.
 - **Security problems**: do not open a public issue. Report them privately as
   [SECURITY.md](SECURITY.md) describes.
 - **Privacy**: what the plugin reads, keeps and sends is in
-  [PRIVACY.md](PRIVACY.md).
+  [PRIVACY.md](plugins/gauge-cluster/PRIVACY.md).
 
 The maintainer, GitHub user jameskbb, reads new issues and aims to reply
 within a week. Fixes ship as a new plugin version; `/plugin update

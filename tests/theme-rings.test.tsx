@@ -1,6 +1,6 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { cut, N, ringCells } from '../hooks/themes/rings'
+import { cut, N, ringCells } from '../plugins/gauge-cluster/hooks/themes/rings'
 
 const PANE = {
   plugin: 'gauge-cluster',

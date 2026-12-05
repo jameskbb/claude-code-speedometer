@@ -1,6 +1,6 @@
 // Checks that the readme keeps up with the clusters. Read-only; scripts/check.sh runs it.
 //   node scripts/check-readme.mjs
-// For every theme option in .claude-plugin/plugin.json: the README shows its
+// For every theme option in plugins/gauge-cluster/.claude-plugin/plugin.json: the README shows its
 // cluster image exactly once (with alt text), under the ### heading of the
 // theme's category, with its **`id`** entry under the same heading. Every image
 // the README shows from docs/images exists, no cluster image is left without an
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = p => fs.readFileSync(path.join(root, p), 'utf8')
-const options = JSON.parse(read('.claude-plugin/plugin.json')).userConfig.theme.options
+const options = JSON.parse(read('plugins/gauge-cluster/.claude-plugin/plugin.json')).userConfig.theme.options
 // The readme is found by listing the folder so no file here names it.
 const readme = read(fs.readdirSync(root).find(f => /^readme.md$/i.test(f)))
 const IMAGES = 'docs/images/'
@@ -21,11 +21,11 @@ const HEADING = { classic: 'Plain', vehicles: 'Vehicle dashboards', beyond: 'Bey
 const problems = []
 
 // A theme's category: the built-ins from register.tsx's BUILTIN_CATEGORY, every other from its ThemeDef file.
-const builtinSrc = read('hooks/register.tsx').match(/BUILTIN_CATEGORY[^=]*=\s*\{([^}]*)\}/)?.[1] ?? ''
+const builtinSrc = read('plugins/gauge-cluster/hooks/register.tsx').match(/BUILTIN_CATEGORY[^=]*=\s*\{([^}]*)\}/)?.[1] ?? ''
 const BUILTIN = Object.fromEntries([...builtinSrc.matchAll(/'?([\w-]+)'?\s*:\s*'(\w+)'/g)].map(m => [m[1], m[2]]))
 const categoryOf = id => {
   if (BUILTIN[id]) return BUILTIN[id]
-  const file = `hooks/themes/${id}.tsx`
+  const file = `plugins/gauge-cluster/hooks/themes/${id}.tsx`
   if (!fs.existsSync(path.join(root, file))) return undefined
   return read(file).match(/category:\s*'(\w+)'/)?.[1]
 }
@@ -44,7 +44,7 @@ const count = {}
 for (const id of options) {
   const cat = categoryOf(id)
   const want = HEADING[cat]
-  if (!want) { problems.push(`${id}: no category found (built-in map in hooks/register.tsx, or category: in hooks/themes/${id}.tsx)`); continue }
+  if (!want) { problems.push(`${id}: no category found (built-in map in plugins/gauge-cluster/hooks/register.tsx, or category: in plugins/gauge-cluster/hooks/themes/${id}.tsx)`); continue }
   count[want] = (count[want] ?? 0) + 1
   const img = `src="${IMAGES}cluster-${id}.`
   const at = lines.flatMap((l, i) => (l.includes(img) ? [i] : []))

@@ -1,8 +1,8 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { dials } from '../hooks/register'
+import { dials } from '../plugins/gauge-cluster/hooks/register'
 
-import { bankCells, BW, ROWS, scannerCells, SCW, theme, voiceCells, VW } from '../hooks/themes/scanner-dash'
+import { bankCells, BW, ROWS, scannerCells, SCW, theme, voiceCells, VW } from '../plugins/gauge-cluster/hooks/themes/scanner-dash'
 
 const PANE = {
   plugin: 'gauge-cluster',

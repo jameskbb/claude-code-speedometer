@@ -1,6 +1,6 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { clusterCells, comboCells, CR, CW, OW, sideCells, smallCells, SW, tachCells, theme, TW } from '../hooks/themes/five-dial-sports'
+import { clusterCells, comboCells, CR, CW, OW, sideCells, smallCells, SW, tachCells, theme, TW } from '../plugins/gauge-cluster/hooks/themes/five-dial-sports'
 
 const PANE = {
   plugin: 'gauge-cluster',

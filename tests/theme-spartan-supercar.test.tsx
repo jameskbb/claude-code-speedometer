@@ -1,6 +1,6 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { f40Cells, mainCells, MW, SM, smallCells, tachCells, TW } from '../hooks/themes/spartan-supercar'
+import { f40Cells, mainCells, MW, SM, smallCells, tachCells, TW } from '../plugins/gauge-cluster/hooks/themes/spartan-supercar'
 
 const PANE = {
   plugin: 'gauge-cluster',

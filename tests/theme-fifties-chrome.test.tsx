@@ -1,8 +1,8 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { dials } from '../hooks/register'
+import { dials } from '../plugins/gauge-cluster/hooks/register'
 
-import { GROWS, GW, ribbonCells, RIBW, ribsCells, roundCells, RROWS, RW, theme } from '../hooks/themes/fifties-chrome'
+import { GROWS, GW, ribbonCells, RIBW, ribsCells, roundCells, RROWS, RW, theme } from '../plugins/gauge-cluster/hooks/themes/fifties-chrome'
 
 const PANE = {
   plugin: 'gauge-cluster',

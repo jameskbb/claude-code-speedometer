@@ -1,6 +1,6 @@
 {
   "name": "gauge-cluster",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "description": "Your 5-hour and weekly usage windows as a gauge cluster in a pane beside the chat, with a one-line band of context, cost and turn stats above the prompt",
   "author": {
     "name": "jameskbb"
@@ -8,7 +8,7 @@
   "license": "MIT",
   "homepage": "https://github.com/jameskbb/claude-code-speedometer",
   "repository": "https://github.com/jameskbb/claude-code-speedometer",
-  "privacyPolicyUrl": "https://github.com/jameskbb/claude-code-speedometer/blob/main/PRIVACY.md",
+  "privacyPolicyUrl": "https://github.com/jameskbb/claude-code-speedometer/blob/main/plugins/gauge-cluster/PRIVACY.md",
   "supportUrl": "https://github.com/jameskbb/claude-code-speedometer/issues",
   "userConfig": {
     "theme": {

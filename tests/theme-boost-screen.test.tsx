@@ -1,8 +1,8 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { dials } from '../hooks/register'
+import { dials } from '../plugins/gauge-cluster/hooks/register'
 
-import { BARW, barCells, BROWS, GW, roundCells } from '../hooks/themes/boost-screen'
+import { BARW, barCells, BROWS, GW, roundCells } from '../plugins/gauge-cluster/hooks/themes/boost-screen'
 
 const PANE = {
   plugin: 'gauge-cluster',
