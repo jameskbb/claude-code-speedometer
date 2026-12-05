@@ -350,11 +350,14 @@ async function refresh($: EngineOf, rl: SpeedoUsage['rateLimits'], hrs: Hours) {
   if (due && own.length) await remember($, own, now, hrs)
 }
 
-// A subagent's context as the engine's agent list last counted it (its latest
-// request's input and its output), read when it calls a tool or its turn ends.
-async function agentTokens($: EngineOf, id: string): Promise<number | undefined> {
+// A subagent as the engine's agent list holds it: its type, task, model and
+// context (its latest request's input and its output).
+async function agentInfo($: EngineOf, id: string) {
   const list = await $.agent.list().catch(() => [])
-  return list.find(a => a.id === id)?.tokenCount || undefined
+  return list.find(a => a.id === id)
+}
+async function agentTokens($: EngineOf, id: string): Promise<number | undefined> {
+  return (await agentInfo($, id))?.tokenCount || undefined
 }
 
 export const register: Register = (on, options) => {
@@ -399,8 +402,8 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  // The three hooks below only watch. Each can refuse what it sits on (a
-  // compaction, a tool call, a subagent), so each carries a .catch that fails
+  // The two hooks below only watch. Each can refuse what it sits on (a
+  // compaction, a tool call), so each carries a .catch that fails
   // open: where the hook had called next, its answer is replayed; where it had
   // not, the rest of the chain runs. A fault in the plugin never blocks them.
   on('session.compact', async ($, e, next) => {
@@ -413,6 +416,17 @@ export const register: Register = (on, options) => {
       startedAt = await $.clock.now()
       tools = 0
       await update($, mode, () => 'working')
+    } else {
+      // A subagent's first turn adds it to the list, read from the engine's
+      // agent list, an observe-only source.
+      const id = e.agentId
+      if (!(await read($, agents)).some(a => a.id === id)) {
+        const info = await agentInfo($, id)
+        if (info) {
+          const agent: SpeedoAgent = { id, type: info.type, description: info.description, model: info.model ?? '', status: 'running', tools: 0, tokens: info.tokenCount || undefined, startedAt: await $.clock.now() }
+          await update($, agents, list => (list.some(a => a.id === id) ? list : [...list, agent].slice(-12)))
+        }
+      }
     }
     return next(e)
   })
@@ -429,15 +443,6 @@ export const register: Register = (on, options) => {
     const ran = await next(e)
     await update($, mode, () => 'working')
     return ran
-  }).catch(($, e, next) => next(e))
-
-  on('agent.spawn', async ($, e, next) => {
-    const r = await next(e)
-    if (r.agentId !== undefined) {
-      const agent: SpeedoAgent = { id: r.agentId, type: e.subagentType, description: e.description, model: r.model, status: 'running', tools: 0, startedAt: await $.clock.now() }
-      await update($, agents, list => [...list, agent].slice(-12))
-    }
-    return r
   }).catch(($, e, next) => next(e))
 
   on('turn.complete', async ($, e, next) => {

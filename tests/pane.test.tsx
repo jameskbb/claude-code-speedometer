@@ -431,3 +431,19 @@ test('a subagent reads its context from the agent list when its turn ends', { op
   await ui.press({ key: 'agents' })
   await ui.unmount()
 })
+
+// A new subagent joins the list when its first turn starts, read from the
+// engine's agent list; the plugin holds no agent.spawn hook.
+test('a subagent joins the list from the agent list when its turn starts', { options: { theme: 'minimal' } }, async ($, on) => {
+  seed(on)
+  on('agent.list', () => ({ value: [{ id: 'a9', type: 'Plan', description: 'map the module', model: 'claude-opus-5-5', tokenCount: 20_000 }] }) as never)
+  on('turn.start', (_$, e) => ({ turnId: e.turnId }) as never)
+  await $.turn.start({ agentId: 'a9', text: '', turnId: 't9' } as never)
+  await $.turn.start({ agentId: 'a9', text: '', turnId: 't10' } as never)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ type: 'Text', text: /2 running/ })).toBeDefined()
+  await ui.press({ key: 'agents' })
+  expect((await ui.find({ type: 'Text', text: /Plan/ }))?.text).toContain('10%')
+  await ui.press({ key: 'agents' })
+  await ui.unmount()
+})

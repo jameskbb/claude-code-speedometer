@@ -37,10 +37,10 @@ It changes no settings or configuration, reads and sets no environment variables
 
 ### What its hooks change
 
-Nothing. Every hook only watches and passes its event on as it came: it changes nothing in a request to the model or in Claude's reply, and it adds, blocks and changes no tool calls. It hooks `session.start`, `session.measure` and `session.compact` for the figures, `turn.start` and `turn.complete` for turn stats, `tool.call` to count tool calls, `agent.spawn` to list subagents, and `ui.render` to draw the pane and the band. It holds no `turn.step` hook, so it never sits in the model's response stream.
+Nothing. Every hook only watches and passes its event on as it came: it changes nothing in a request to the model or in Claude's reply, and it adds, blocks and changes no tool calls. It hooks `session.start`, `session.measure` and `session.compact` for the figures, `turn.start` and `turn.complete` for turn stats and subagents, `tool.call` to count tool calls, and `ui.render` to draw the pane and the band. It holds no `turn.step` hook, so it never sits in the model's response stream.
 
 - **`tool.call`** (an event that is also a call name): it counts the call, sets the activity badge and, for a subagent's call, reads that agent's token count from Claude Code's agent list. The call runs exactly as it was made.
-- **`agent.spawn`** (an event that a subagent's prompt, settings, instructions and tool list pass through): once the subagent has started, it records the agent's type, description and model for the pane. The spawn goes ahead exactly as it was asked for.
+- **`turn.start`**: when a subagent's first turn starts, it reads that agent's type, description, model and token count from Claude Code's agent list and adds it to the pane's list. It holds no hook on the spawn itself, so it never sits where a subagent's prompt, settings or tools are set. The turn starts exactly as it would have.
 
 ## Privacy
 
