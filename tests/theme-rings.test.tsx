@@ -41,8 +41,6 @@ test('a cut keeps its block of cells', () => {
 test('the rings theme draws the pane', { options: { theme: 'rings' } }, async ($, on) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /no reading/ })).toBeDefined()
   await ui.unmount()
@@ -55,11 +53,9 @@ const pace = (resetsAt: string, now: number) => Math.round(Math.max(0, Math.min(
 const noFive = (on: Parameters<TestBody>[1]) => {
   const clock = mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const resetsAt = WEEKLY_RESET
   const seeded: Record<string, { value: unknown; version: number }> = {
-    limits: { value: { shape: 'limits-1', value: [{ kind: 'weekly_all', label: 'weekly', percent: 12, resetsAt }, { kind: 'weekly_scoped', label: 'Fable weekly', percent: 88 }] }, version: 0 },
+    limits: { value: { shape: 'limits-1', value: [{ kind: 'weekly_all', label: 'weekly', percent: 12, resetsAt }] }, version: 0 },
     usage: { value: { shape: 'usage-1', value: { percent: 42, tokens: 84000, window: 200000, rateLimits: [], usd: 1.23 } }, version: 0 },
   }
   on('state.get', async (_, e, next) => {
@@ -82,18 +78,17 @@ test('with no 5-hour window the main gauge shows weekly and the second week pace
   const text = all.join('|')
   expect(all.indexOf('weekly')).toBeGreaterThanOrEqual(0)
   expect(all.indexOf('weekly')).toBeLessThan(all.indexOf('week pace'))
-  expect(all).not.toContain('context')
   // Two hours before the weekly reset: 99% of the week has gone.
   const p = `${pace(WEEKLY_RESET, clock.now())}%`
   expect(p).toBe('99%')
   expect(text.indexOf('12%')).toBeGreaterThanOrEqual(0)
   expect(text.indexOf('12%')).toBeLessThan(text.indexOf(p))
-  expect(text).not.toMatch(/42%/)
+  expect(text.indexOf(p)).toBeLessThan(text.indexOf('42%'))
   expect(text).not.toMatch(/undefined|NaN/)
   await ui.unmount()
 })
 
-test('two slots can show the same source', { options: { theme: 'rings', gauge1: 'context', gauge2: 'context', gauge3: 'model-weekly' } }, async ($, on) => {
+test('two slots can show the same source', { options: { theme: 'rings', gauge1: 'context', gauge2: 'context', gauge3: 'weekly' } }, async ($, on) => {
   noFive(on)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   const all = texts(await ui.drawn())

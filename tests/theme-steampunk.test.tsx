@@ -35,8 +35,6 @@ test('a warned gauge paints differently', () => {
 test('the steampunk theme draws the pane', { options: { theme: 'steampunk' } }, async ($, on) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /no reading/ })).toBeDefined()
   await ui.unmount()
@@ -67,7 +65,7 @@ const column = (n: unknown, slot: string): unknown => {
   return undefined
 }
 
-// A plan with no 5-hour window: weekly and the per-model weekly only, the weekly one warned.
+// A plan with no 5-hour window: the weekly window only, the weekly one warned.
 const NO_FIVE: Record<string, { value: unknown; version: number }> = {
   warnings: { value: { shape: 'warnings-1', value: { weekly_all: 90 * 60_000 } }, version: 0 },
   limits: {
@@ -75,7 +73,6 @@ const NO_FIVE: Record<string, { value: unknown; version: number }> = {
       shape: 'limits-1',
       value: [
         { kind: 'weekly_all', label: 'weekly', percent: 30, resetsAt: new Date(3 * 24 * 3_600_000).toISOString() },
-        { kind: 'weekly_scoped', label: 'Fable weekly', percent: 84 },
       ],
     },
     version: 0,
@@ -86,8 +83,6 @@ const NO_FIVE: Record<string, { value: unknown; version: number }> = {
 const seed = (on: Parameters<TestBody>[1], seeded: Record<string, { value: unknown; version: number }>) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   on('state.get', async (_, e, next) => {
     const own = await next(e)
     if (!('value' in own) || !own.value || own.value.value !== undefined) return own
@@ -106,7 +101,7 @@ test('steampunk on a plan with no 5-hour window: weekly in the main gauge, week 
   expect(has(main, /weekly/i) && has(main, /30%/) && has(main, /empty in 1h30m/)).toBe(true)
   // The mock clock starts at 0, three days before the weekly reset: 4 of 7 days gone, 57%.
   expect(has(second, /week pace/i) && has(second, /57%/)).toBe(true)
-  expect(has(third, /Fable weekly/i) && has(third, /84%/)).toBe(true)
+  expect(has(third, /context/i) && has(third, /42%/)).toBe(true)
   expect(has(tree, /undefined|NaN/)).toBe(false)
   await ui.unmount()
 })

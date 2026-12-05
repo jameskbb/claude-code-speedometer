@@ -1,7 +1,7 @@
 {
   "name": "speedometer",
-  "version": "0.9.0",
-  "description": "Your 5-hour, weekly and opt-in per-model usage windows as a gauge cluster in a pane beside the chat, with a one-line band of context, cost and turn stats above the prompt",
+  "version": "0.10.0",
+  "description": "Your 5-hour and weekly usage windows as a gauge cluster in a pane beside the chat, with a one-line band of context, cost and turn stats above the prompt",
   "author": {
     "name": "jameskbb"
   },
@@ -48,12 +48,11 @@
     "gauge1": {
       "type": "string",
       "title": "Main gauge",
-      "description": "What the main gauge shows (not used by minimal). auto: the 5-hour window, the weekly window on a plan with no 5-hour limit, or context fill when the session reports no plan windows at all (an API key). Or pick one: five-hour, weekly, model-weekly, context (context window fill), week-pace (how far through the weekly window the clock is, to read against weekly used). An auto slot skips a source another slot is set to.",
+      "description": "What the main gauge shows (not used by minimal). auto: the 5-hour window, the weekly window on a plan with no 5-hour limit, or context fill when the session reports no plan windows at all (an API key). Or pick one: five-hour, weekly, context (context window fill), week-pace (how far through the weekly window the clock is, to read against weekly used). An auto slot skips a source another slot is set to.",
       "options": [
         "auto",
         "five-hour",
         "weekly",
-        "model-weekly",
         "context",
         "week-pace"
       ],
@@ -62,12 +61,11 @@
     "gauge2": {
       "type": "string",
       "title": "Second gauge",
-      "description": "What the second gauge shows. auto: the weekly window, or week pace on a plan with no 5-hour limit. Or pick one: five-hour, weekly, model-weekly, context (context window fill), week-pace (how far through the weekly window the clock is, to read against weekly used). An auto slot skips a source another slot is set to.",
+      "description": "What the second gauge shows. auto: the weekly window, or week pace on a plan with no 5-hour limit. Or pick one: five-hour, weekly, context (context window fill), week-pace (how far through the weekly window the clock is, to read against weekly used). An auto slot skips a source another slot is set to.",
       "options": [
         "auto",
         "five-hour",
         "weekly",
-        "model-weekly",
         "context",
         "week-pace"
       ],
@@ -76,22 +74,15 @@
     "gauge3": {
       "type": "string",
       "title": "Third gauge",
-      "description": "What the third gauge shows. auto: the per-model weekly window (needs Read per-model limits). Or pick one: five-hour, weekly, model-weekly, context (context window fill), week-pace (how far through the weekly window the clock is, to read against weekly used). An auto slot skips a source another slot is set to.",
+      "description": "What the third gauge shows. auto: context fill, or, when another slot is set to context, the first of five-hour, weekly and week-pace that no other slot shows. Or pick one: five-hour, weekly, context (context window fill), week-pace (how far through the weekly window the clock is, to read against weekly used). An auto slot skips a source another slot is set to.",
       "options": [
         "auto",
         "five-hour",
         "weekly",
-        "model-weekly",
         "context",
         "week-pace"
       ],
       "default": "auto"
-    },
-    "usageEndpoint": {
-      "type": "boolean",
-      "title": "Read per-model limits",
-      "description": "Ask https://api.anthropic.com/api/oauth/usage, at most once a minute, for the per-model weekly window. The request uses the session's own sign-in through Claude Code; the plugin never sees the token. Off: no network request is made, and only the 5-hour and weekly windows Claude Code reports are shown.",
-      "default": false
     },
     "wallClock": {
       "type": "boolean",

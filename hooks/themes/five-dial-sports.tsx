@@ -101,7 +101,7 @@ export const comboCells = (upper: number | undefined, lower: number | undefined)
 // first, then the flanking pair, then the tach on top. Left to right:
 // context, the second gauge, the main gauge on the tach, the third gauge,
 // and tools over agents. By default the slots are the 5-hour window (main),
-// the weekly window (second) and the model's weekly window (third).
+// the weekly window (second) and context fill (third).
 export const CW = 82
 export const CR = 13
 export type Readings = { main?: number; second?: number; third?: number; context?: number; tools: number; agents: number; warn: [boolean, boolean, boolean] }

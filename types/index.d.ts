@@ -27,7 +27,6 @@ declare module 'claude-code' {
       usage: Shaped<SpeedoUsage | null>
       limits: Shaped<SpeedoLimit[] | null>
       agents: Shaped<SpeedoAgent[]>
-      ponytail: string | null
       warnings: Shaped<Record<string, number>>
       agentsOpen: boolean
       turn: Shaped<SpeedoTurn>

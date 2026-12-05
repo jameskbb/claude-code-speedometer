@@ -36,8 +36,6 @@ test('a warned nineties-rally gauge draws differently', () => {
 test('the nineties-rally theme draws the pane', { options: { theme: 'nineties-rally' } }, async ($, on) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /no reading/ })).toBeDefined()
   await ui.unmount()
@@ -47,13 +45,10 @@ test('the nineties-rally theme draws the pane', { options: { theme: 'nineties-ra
 // week pace on the second.
 const NO_FIVE = [
   { kind: 'weekly_all', label: 'weekly', percent: 30, resetsAt: new Date(2 * 86_400_000).toISOString() },
-  { kind: 'weekly_scoped', label: 'Fable weekly', percent: 10 },
 ]
 const plan = (on: Parameters<TestBody>[1]) => {
   const clock = mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const seeded: Record<string, unknown> = {
     limits: { shape: 'limits-1', value: NO_FIVE },
     usage: { shape: 'usage-1', value: { percent: 42, tokens: 84000, window: 200000, rateLimits: [], usd: 1.23 } },
@@ -73,7 +68,7 @@ test('nineties-rally binds the slots in order, whatever each shows', () => {
   const [main, second, third] = dials(NO_FIVE, 'nineties-rally', ['auto', 'auto', 'auto'], 42, false, false, 0)
   expect([main?.source, main?.label, main?.limit?.percent]).toEqual(['weekly', 'weekly', 30])
   expect([second?.source, second?.label, second?.limit?.percent]).toEqual(['week-pace', 'week pace', 71])
-  expect([third?.source, third?.label]).toEqual(['model-weekly', 'Fable weekly'])
+  expect([third?.source, third?.label]).toEqual(['context', 'context'])
   expect(main).toMatchObject({ w: 24 })
   expect(second).toMatchObject({ w: 18 })
 })
@@ -83,8 +78,7 @@ test('nineties-rally on a plan with no 5-hour window: weekly on the main gauge, 
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /30% weekly/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: new RegExp(`${pace(NO_FIVE[0]!.resetsAt!, clock.now())}% week pace`) })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /42% context/ })).toBeUndefined()
-  expect(await ui.find({ type: 'Text', text: /10% Fable weekly/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /42% context/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /5-hour/ })).toBeUndefined()
   expect(await ui.find({ type: 'Text', text: /undefined|NaN/ })).toBeUndefined()
   await ui.unmount()

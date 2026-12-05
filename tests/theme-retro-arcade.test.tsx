@@ -38,8 +38,6 @@ test('health is what is left of the window', () => {
 test('the retro-arcade theme draws the pane too', { options: { theme: 'retro-arcade' } }, async ($, on) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /no reading/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /INSERT COIN/ })).toBeDefined()
@@ -71,7 +69,7 @@ const column = (n: unknown, slot: string): unknown => {
   return undefined
 }
 
-// A plan with no 5-hour window: weekly and the per-model weekly only, the weekly one warned.
+// A plan with no 5-hour window: the weekly window only, the weekly one warned.
 const WEEKLY_RESET = new Date(3 * 24 * 3_600_000).toISOString()
 const NO_FIVE: Record<string, { value: unknown; version: number }> = {
   warnings: { value: { shape: 'warnings-1', value: { weekly_all: 90 * 60_000 } }, version: 0 },
@@ -80,7 +78,6 @@ const NO_FIVE: Record<string, { value: unknown; version: number }> = {
       shape: 'limits-1',
       value: [
         { kind: 'weekly_all', label: 'weekly', percent: 30, resetsAt: WEEKLY_RESET },
-        { kind: 'weekly_scoped', label: 'Fable weekly', percent: 84 },
       ],
     },
     version: 0,
@@ -91,8 +88,6 @@ const NO_FIVE: Record<string, { value: unknown; version: number }> = {
 const seed = (on: Parameters<TestBody>[1], seeded: Record<string, { value: unknown; version: number }>) => {
   const clock = mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   on('state.get', async (_, e, next) => {
     const own = await next(e)
     if (!('value' in own) || !own.value || own.value.value !== undefined) return own
@@ -116,8 +111,7 @@ test('retro-arcade on a plan with no 5-hour window: weekly in the main gauge, we
   expect(pace(WEEKLY_RESET, clock.now())).toBe(57)
   expect(has(second, /week pace/i) && has(second, new RegExp(`${pace(WEEKLY_RESET, clock.now())}%`))).toBe(true)
   expect(has(second, /empty in/)).toBe(false)
-  expect(has(tree, /context/i)).toBe(false)
-  expect(has(third, /Fable weekly/i) && has(third, /84%/)).toBe(true)
+  expect(has(third, /context/i) && has(third, /42%/)).toBe(true)
   expect(has(tree, /undefined|NaN/)).toBe(false)
   await ui.unmount()
 })

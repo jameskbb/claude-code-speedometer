@@ -32,7 +32,7 @@ test('each chrono-console row fills exactly its grid', () => {
   const [main, second, third] = theme.gauges(
     { source: 'five-hour', label: '5-hour', limit: { kind: 'session', label: '5-hour', percent: 62, resetsAt } },
     { source: 'context', label: 'context', limit: { kind: 'context', label: 'context', percent: 42 } },
-    { source: 'model-weekly', label: 'Fable weekly' },
+    { source: 'context', label: 'context' },
   )
   for (const d of [main, second, third]) expect(size(d.cells(50, true))).toBe(d.w * d.rows * 12)
 })
@@ -53,8 +53,6 @@ test('the reset moment reads from resetsAt alone', () => {
 test('the chrono-console theme draws the pane', { options: { theme: 'chrono-console' } }, async ($, on) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /no reading/ })).toBeDefined()
   await ui.unmount()
@@ -65,13 +63,10 @@ test('the chrono-console theme draws the pane', { options: { theme: 'chrono-cons
 // mock clock's 0, so five of its seven days have passed: week pace reads 71%.
 const NO_FIVE = [
   { kind: 'weekly_all', label: 'weekly', percent: 30, resetsAt: new Date(2 * 86_400_000).toISOString() },
-  { kind: 'weekly_scoped', label: 'Fable weekly', percent: 10 },
 ]
 const plan = (on: Parameters<TestBody>[1]) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const seeded: Record<string, unknown> = {
     limits: { shape: 'limits-1', value: NO_FIVE },
     usage: { shape: 'usage-1', value: { percent: 42, tokens: 84000, window: 200000, rateLimits: [], usd: 1.23 } },
@@ -87,7 +82,7 @@ test('chrono-console binds the slots in order, whatever each shows', () => {
   const [main, second, third] = dials(NO_FIVE, 'chrono-console', ['auto', 'auto', 'auto'], 42, false, false, 0)
   expect([main?.source, main?.label, main?.limit?.percent]).toEqual(['weekly', 'weekly', 30])
   expect([second?.source, second?.label, second?.limit?.percent]).toEqual(['week-pace', 'week pace', 71])
-  expect([third?.source, third?.label]).toEqual(['model-weekly', 'Fable weekly'])
+  expect([third?.source, third?.label]).toEqual(['context', 'context'])
   expect(main).toMatchObject({ w: RW })
   expect(second).toMatchObject({ w: RW })
 })
@@ -99,7 +94,7 @@ test('chrono-console on a plan with no 5-hour window: weekly on the main gauge, 
   expect(await ui.find({ type: 'Text', text: / 30%$/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: / WEEK PACE / })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: / 71%$/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: / FABLE WEEKLY / })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: / CONTEXT / })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /5-hour/ })).toBeUndefined()
   expect(await ui.find({ type: 'Text', text: /undefined|NaN/ })).toBeUndefined()
   await ui.unmount()

@@ -41,8 +41,6 @@ test('a bar graph fills exactly its grid', () => {
 test('the boost-screen theme draws the pane too', { options: { theme: 'boost-screen' } }, async ($, on) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /no reading/ })).toBeDefined()
   await ui.unmount()
@@ -53,13 +51,10 @@ test('the boost-screen theme draws the pane too', { options: { theme: 'boost-scr
 // mock clock's 0, so five of its seven days have passed: week pace reads 71%.
 const NO_FIVE = [
   { kind: 'weekly_all', label: 'weekly', percent: 30, resetsAt: new Date(2 * 86_400_000).toISOString() },
-  { kind: 'weekly_scoped', label: 'Fable weekly', percent: 10 },
 ]
 const plan = (on: Parameters<TestBody>[1]) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const seeded: Record<string, unknown> = {
     limits: { shape: 'limits-1', value: NO_FIVE },
     usage: { shape: 'usage-1', value: { percent: 42, tokens: 84000, window: 200000, rateLimits: [], usd: 1.23 } },
@@ -75,7 +70,7 @@ test('boost-screen binds the slots in order, whatever each shows', () => {
   const [main, second, third] = dials(NO_FIVE, 'boost-screen', ['auto', 'auto', 'auto'], 42, false, false, 0)
   expect([main?.source, main?.label, main?.limit?.percent]).toEqual(['weekly', 'weekly', 30])
   expect([second?.source, second?.label, second?.limit?.percent]).toEqual(['week-pace', 'week pace', 71])
-  expect([third?.source, third?.label]).toEqual(['model-weekly', 'Fable weekly'])
+  expect([third?.source, third?.label]).toEqual(['context', 'context'])
   expect(main).toMatchObject({ w: GW })
   expect(second).toMatchObject({ w: BARW })
 })
@@ -87,8 +82,8 @@ test('boost-screen on a plan with no 5-hour window: weekly on the main gauge, we
   expect(await ui.find({ type: 'Text', text: /^30%$/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /^week pace$/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /^71%$/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /^Fable weekly$/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /^10%$/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^context$/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^42%$/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /5-hour/ })).toBeUndefined()
   expect(await ui.find({ type: 'Text', text: /undefined|NaN/ })).toBeUndefined()
   await ui.unmount()

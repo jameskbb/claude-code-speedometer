@@ -28,5 +28,4 @@ stored, logged or shown; data sent anywhere other than what
 lists.
 
 Out of scope: Claude Code itself and Anthropic's services (report those to
-Anthropic), and the optional ponytail plugin (report those to its own
-repository).
+Anthropic).

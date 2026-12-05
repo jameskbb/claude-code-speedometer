@@ -19,7 +19,7 @@ const PANE = {
 const size = (cells: string) => Uint8Array.from(atob(cells), c => c.charCodeAt(0)).length
 
 test('each readout fills exactly its grid', () => {
-  const dials = theme.gauges({ source: 'five-hour', label: '5-hour' }, { source: 'weekly', label: 'weekly' }, { source: 'model-weekly', label: 'Fable weekly' })
+  const dials = theme.gauges({ source: 'five-hour', label: '5-hour' }, { source: 'weekly', label: 'weekly' }, { source: 'context', label: 'context' })
   for (const [p, warn] of [[undefined, false], [0, false], [37, false], [62, true], [84, false], [100, true]] as const) {
     expect(size(readoutCells(p, warn))).toBe(TILE * (NH / 2) * 12)
     expect(size(readoutCells(p, warn, 34))).toBe(34 * (NH / 2) * 12)
@@ -36,8 +36,6 @@ test('the number changes and a warned readout is marked', () => {
 test('the digital theme draws the pane', { options: { theme: 'digital' } }, async ($, on) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /no reading/ })).toBeDefined()
   await ui.unmount()
@@ -52,11 +50,9 @@ const pace = (resetsAt: string, now: number) => Math.round((1 - (Date.parse(rese
 const noFive = (on: Parameters<TestBody>[1]) => {
   const clock = mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const resetsAt = RESETS_AT
   const seeded: Record<string, { value: unknown; version: number }> = {
-    limits: { value: { shape: 'limits-1', value: [{ kind: 'weekly_all', label: 'weekly', percent: 12, resetsAt }, { kind: 'weekly_scoped', label: 'Fable weekly', percent: 88 }] }, version: 0 },
+    limits: { value: { shape: 'limits-1', value: [{ kind: 'weekly_all', label: 'weekly', percent: 12, resetsAt }] }, version: 0 },
     usage: { value: { shape: 'usage-1', value: { percent: 42, tokens: 84000, window: 200000, rateLimits: [], usd: 1.23 } }, version: 0 },
   }
   on('state.get', async (_, e, next) => {
@@ -88,16 +84,15 @@ test('with no 5-hour window the main gauge shows weekly and the second week pace
   const text = all.join('|')
   expect(all.indexOf('weekly')).toBeGreaterThanOrEqual(0)
   expect(all.indexOf('weekly')).toBeLessThan(all.indexOf('week pace'))
-  expect(all.indexOf('week pace')).toBeLessThan(all.indexOf('Fable weekly'))
-  expect(all).not.toContain('context')
+  expect(all.indexOf('week pace')).toBeLessThan(all.indexOf('context'))
   expect(raster(tree, 'dial-0')).toBe(readoutCells(12))
   expect(raster(tree, 'dial-1')).toBe(readoutCells(p))
-  expect(raster(tree, 'dial-2')).toBe(readoutCells(88))
+  expect(raster(tree, 'dial-2')).toBe(readoutCells(42))
   expect(text).not.toMatch(/undefined|NaN/)
   await ui.unmount()
 })
 
-test('two slots can show the same source', { options: { theme: 'digital', gauge1: 'context', gauge2: 'context', gauge3: 'model-weekly' } }, async ($, on) => {
+test('two slots can show the same source', { options: { theme: 'digital', gauge1: 'context', gauge2: 'context', gauge3: 'weekly' } }, async ($, on) => {
   noFive(on)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   const all = texts(await ui.drawn())

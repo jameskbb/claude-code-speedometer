@@ -41,8 +41,6 @@ test('a warned scanner-dash window paints differently', () => {
 test('the scanner-dash theme draws the pane', { options: { theme: 'scanner-dash' } }, async ($, on) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /no reading/ })).toBeDefined()
   for (const mode of ['STANDBY', 'CRUISE', 'ALERT']) expect(await ui.find({ type: 'Text', text: new RegExp(` ${mode} `) })).toBeDefined()
@@ -54,13 +52,10 @@ test('the scanner-dash theme draws the pane', { options: { theme: 'scanner-dash'
 // weekly reset, so 5 of the window's 7 days have passed: 71%.
 const NO_FIVE = [
   { kind: 'weekly_all', label: 'weekly', percent: 30, resetsAt: new Date(2 * 86_400_000).toISOString() },
-  { kind: 'weekly_scoped', label: 'Fable weekly', percent: 10 },
 ]
 const plan = (on: Parameters<TestBody>[1]) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const seeded: Record<string, unknown> = {
     limits: { shape: 'limits-1', value: NO_FIVE },
     usage: { shape: 'usage-1', value: { percent: 42, tokens: 84000, window: 200000, rateLimits: [], usd: 1.23 } },
@@ -76,7 +71,7 @@ test('scanner-dash binds the slots in order, whatever each shows', () => {
   const [main, second, third] = dials(NO_FIVE, 'scanner-dash', ['auto', 'auto', 'auto'], 42, false, false, 0)
   expect([main?.source, main?.label, main?.limit?.percent]).toEqual(['weekly', 'weekly', 30])
   expect([second?.source, second?.label, second?.limit?.percent]).toEqual(['week-pace', 'week pace', 71])
-  expect([third?.source, third?.label]).toEqual(['model-weekly', 'Fable weekly'])
+  expect([third?.source, third?.label]).toEqual(['context', 'context'])
   expect(main).toMatchObject({ w: VW })
   expect(second).toMatchObject({ w: BW })
 })
@@ -86,7 +81,7 @@ test('scanner-dash on a plan with no 5-hour window: weekly on the main gauge, we
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /30% weekly/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /71% week pace/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /10% Fable weekly/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /42% context/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /5-hour/ })).toBeUndefined()
   expect(await ui.find({ type: 'Text', text: /undefined|NaN/ })).toBeUndefined()
   await ui.unmount()

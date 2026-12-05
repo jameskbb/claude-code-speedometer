@@ -39,8 +39,6 @@ test('a warned fifties-chrome gauge paints differently', () => {
 test('the fifties-chrome theme draws the pane', { options: { theme: 'fifties-chrome' } }, async ($, on) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /no reading/ })).toBeDefined()
   await ui.unmount()
@@ -53,13 +51,10 @@ const WEEK = 7 * 86_400_000
 const pace = (resetsAt: string, now: number) => Math.round((1 - (Date.parse(resetsAt) - now) / WEEK) * 100)
 const NO_FIVE = [
   { kind: 'weekly_all', label: 'weekly', percent: 30, resetsAt: new Date(2 * 86_400_000).toISOString() },
-  { kind: 'weekly_scoped', label: 'Fable weekly', percent: 10 },
 ]
 const plan = (on: Parameters<TestBody>[1]) => {
   const clock = mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const seeded: Record<string, unknown> = {
     limits: { shape: 'limits-1', value: NO_FIVE },
     usage: { shape: 'usage-1', value: { percent: 42, tokens: 84000, window: 200000, rateLimits: [], usd: 1.23 } },
@@ -78,7 +73,7 @@ test('fifties-chrome binds the slots in order, whatever each shows', () => {
   expect([main?.source, main?.label, main?.limit?.percent]).toEqual(['weekly', 'weekly', 30])
   expect([second?.source, second?.label, second?.limit?.percent]).toEqual(['week-pace', 'week pace', 71])
   expect(second?.limit?.resetsAt).toBe(NO_FIVE[0]!.resetsAt)
-  expect([third?.source, third?.label]).toEqual(['model-weekly', 'Fable weekly'])
+  expect([third?.source, third?.label]).toEqual(['context', 'context'])
   expect(main).toMatchObject({ w: RW })
   expect(second).toMatchObject({ w: GW })
 })
@@ -92,8 +87,7 @@ test('fifties-chrome on a plan with no 5-hour window: weekly on the main gauge, 
   expect(await ui.find({ type: 'Text', text: /^30%$/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /^week pace$/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: new RegExp(`^${p}%$`) })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /^context$/ })).toBeUndefined()
-  expect(await ui.find({ type: 'Text', text: /^Fable weekly$/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^context$/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /5-hour/ })).toBeUndefined()
   expect(await ui.find({ type: 'Text', text: /undefined|NaN/ })).toBeUndefined()
   await ui.unmount()

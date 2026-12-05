@@ -19,7 +19,7 @@ const PANE = {
 const size = (cells: string) => Uint8Array.from(atob(cells), c => c.charCodeAt(0)).length
 
 // A plan with no 5-hour window: auto puts weekly on the main gauge and
-// week pace on the second, with the model's weekly window on the third.
+// week pace on the second, with context fill on the third.
 // The weekly window resets 2h14m in.
 const WEEK = 7 * 86_400_000
 // How far through the weekly window the clock is, as the week pace gauge reads it.
@@ -31,7 +31,6 @@ const NO_FIVE: Record<string, { value: unknown; version: number }> = {
       shape: 'limits-1',
       value: [
         { kind: 'weekly_all', label: 'weekly', percent: 30, resetsAt: new Date(2 * 3600_000 + 14 * 60_000).toISOString() },
-        { kind: 'weekly_scoped', label: 'Fable weekly', percent: 10 },
       ],
     },
     version: 0,
@@ -41,8 +40,6 @@ const NO_FIVE: Record<string, { value: unknown; version: number }> = {
 const seedNoFive = (on: Parameters<TestBody>[1]) => {
   const clock = mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   on('state.get', async (_, e, next) => {
     const own = await next(e)
     if (!('value' in own) || !own.value || own.value.value !== undefined) return own
@@ -84,8 +81,6 @@ test('a warned hex-supercar gauge paints differently', () => {
 test('the hex-supercar theme draws the pane', { options: { theme: 'hex-supercar' } }, async ($, on) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /no reading/ })).toBeDefined()
   await ui.unmount()
@@ -104,8 +99,7 @@ test('hex-supercar on a plan with no 5-hour window: weekly on the main gauge, we
   const at = (label: string) => t.findIndex(s => s === label)
   expect(at('week pace')).toBeGreaterThan(-1)
   expect(t[at('week pace') - 1]).toBe(`${p}%`)
-  expect(at('context')).toBe(-1)
-  expect(t[at('Fable weekly') - 1]).toBe('10%')
+  expect(t[at('context') - 1]).toBe('42%')
   expect(at('week pace')).toBeLessThan(t.indexOf('weekly 30%'))
   // The main gauge picks the drive mode: 30% is ROAD.
   expect(t).toContain('ROAD')

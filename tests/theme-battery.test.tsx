@@ -19,7 +19,7 @@ const PANE = {
 const size = (cells: string) => Uint8Array.from(atob(cells), c => c.charCodeAt(0)).length
 
 test('each battery fills exactly its grid', () => {
-  const dials = theme.gauges({ source: 'five-hour', label: 'a' }, { source: 'weekly', label: 'b' }, { source: 'model-weekly', label: 'c' })
+  const dials = theme.gauges({ source: 'five-hour', label: 'a' }, { source: 'weekly', label: 'b' }, { source: 'context', label: 'c' })
   for (const [p, warn] of [[undefined, false], [0, false], [37, false], [62, true], [84, false], [100, true]] as const) {
     for (const d of dials) expect(size(d.cells(p, warn))).toBe(d.w * d.rows * 12)
     expect(size(batteryCells(p, warn))).toBe(BW * (BH / 2) * 12)
@@ -35,8 +35,6 @@ test('the charge drains and a warned battery is marked', () => {
 test('the battery theme draws the pane', { options: { theme: 'battery' } }, async ($, on) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /no reading/ })).toBeDefined()
   await ui.unmount()
@@ -48,11 +46,9 @@ test('the battery theme draws the pane', { options: { theme: 'battery' } }, asyn
 const noFive = (on: Parameters<TestBody>[1]) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const resetsAt = new Date(2 * 3600_000).toISOString()
   const seeded: Record<string, { value: unknown; version: number }> = {
-    limits: { value: { shape: 'limits-1', value: [{ kind: 'weekly_all', label: 'weekly', percent: 12, resetsAt }, { kind: 'weekly_scoped', label: 'Fable weekly', percent: 88 }] }, version: 0 },
+    limits: { value: { shape: 'limits-1', value: [{ kind: 'weekly_all', label: 'weekly', percent: 12, resetsAt }] }, version: 0 },
     usage: { value: { shape: 'usage-1', value: { percent: 42, tokens: 84000, window: 200000, rateLimits: [], usd: 1.23 } }, version: 0 },
   }
   on('state.get', async (_, e, next) => {
@@ -76,12 +72,12 @@ test('with no 5-hour window the main gauge shows weekly and the second week pace
   expect(all.indexOf('weekly')).toBeLessThan(all.indexOf('week pace'))
   expect(text.indexOf('12%')).toBeGreaterThanOrEqual(0)
   expect(text.indexOf('12%')).toBeLessThan(text.indexOf('99%'))
-  expect(text.indexOf('99%')).toBeLessThan(text.indexOf('88%'))
+  expect(text.indexOf('99%')).toBeLessThan(text.indexOf('42%'))
   expect(text).not.toMatch(/undefined|NaN/)
   await ui.unmount()
 })
 
-test('two slots can show the same source', { options: { theme: 'battery', gauge1: 'context', gauge2: 'context', gauge3: 'model-weekly' } }, async ($, on) => {
+test('two slots can show the same source', { options: { theme: 'battery', gauge1: 'context', gauge2: 'context', gauge3: 'weekly' } }, async ($, on) => {
   noFive(on)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   const all = texts(await ui.drawn())

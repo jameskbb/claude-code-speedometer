@@ -12,7 +12,7 @@ const PANE = {
 const size = (cells: string) => Uint8Array.from(atob(cells), c => c.charCodeAt(0)).length
 
 // A plan with no 5-hour window: auto puts weekly on the main gauge and
-// week pace on the second, with the model's weekly window on the third. The
+// week pace on the second, with context fill on the third. The
 // mock clock starts at 0, 2h14m before the weekly reset: 99% of the week gone.
 const NO_FIVE: Record<string, { value: unknown; version: number }> = {
   warnings: { value: { shape: 'warnings-1', value: { weekly_all: 90 * 60_000 } }, version: 0 },
@@ -21,7 +21,6 @@ const NO_FIVE: Record<string, { value: unknown; version: number }> = {
       shape: 'limits-1',
       value: [
         { kind: 'weekly_all', label: 'weekly', percent: 30, resetsAt: new Date(2 * 3600_000 + 14 * 60_000).toISOString() },
-        { kind: 'weekly_scoped', label: 'Fable weekly', percent: 10 },
       ],
     },
     version: 0,
@@ -31,8 +30,6 @@ const NO_FIVE: Record<string, { value: unknown; version: number }> = {
 const seedNoFive = (on: Parameters<TestBody>[1]) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   on('state.get', async (_, e, next) => {
     const own = await next(e)
     if (!('value' in own) || !own.value || own.value.value !== undefined) return own
@@ -62,8 +59,6 @@ test('each spartan-supercar gauge fills exactly its grid', () => {
 test('the spartan-supercar theme draws the pane', { options: { theme: 'spartan-supercar' } }, async ($, on) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /no reading/ })).toBeDefined()
   await ui.unmount()
@@ -79,9 +74,9 @@ test('spartan-supercar on a plan with no 5-hour window: weekly on the main gauge
   expect(at('week pace')).toBeGreaterThan(-1)
   expect(t[at('week pace') - 1]).toBe('99%')
   expect(t[at('weekly') - 1]).toBe('30%')
-  expect(t[at('Fable weekly') - 1]).toBe('10%')
+  expect(t[at('context') - 1]).toBe('42%')
   expect(at('week pace')).toBeLessThan(at('weekly'))
-  expect(at('weekly')).toBeLessThan(at('Fable weekly'))
+  expect(at('weekly')).toBeLessThan(at('context'))
   // Only the weekly window is warned; the week pace dial never is.
   expect(t.filter(s => /empty in 1h30m/.test(s)).length).toBe(1)
   expect(t.some(s => /↻ 2h14m/.test(s))).toBe(true)

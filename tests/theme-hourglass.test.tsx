@@ -35,8 +35,6 @@ test('the sand moves and a warned glass is sealed', () => {
 test('the hourglass theme draws the pane', { options: { theme: 'hourglass' } }, async ($, on) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /no reading/ })).toBeDefined()
   await ui.unmount()
@@ -67,7 +65,7 @@ const column = (n: unknown, slot: string): unknown => {
   return undefined
 }
 
-// A plan with no 5-hour window: weekly and the per-model weekly only, the weekly one
+// A plan with no 5-hour window: the weekly window only, the weekly one
 // warned and resetting 3 days in.
 const WEEK = 7 * 86_400_000
 // How far through the weekly window the clock is, as the week pace gauge reads it.
@@ -79,7 +77,6 @@ const NO_FIVE: Record<string, { value: unknown; version: number }> = {
       shape: 'limits-1',
       value: [
         { kind: 'weekly_all', label: 'weekly', percent: 30, resetsAt: new Date(3 * 24 * 3_600_000).toISOString() },
-        { kind: 'weekly_scoped', label: 'Fable weekly', percent: 84 },
       ],
     },
     version: 0,
@@ -90,8 +87,6 @@ const NO_FIVE: Record<string, { value: unknown; version: number }> = {
 const seed = (on: Parameters<TestBody>[1], seeded: Record<string, { value: unknown; version: number }>) => {
   const clock = mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
-  on('session.root', () => ({ value: '/proj' }))
-  on('env.get', () => ({ value: '/home/x' }))
   on('state.get', async (_, e, next) => {
     const own = await next(e)
     if (!('value' in own) || !own.value || own.value.value !== undefined) return own
@@ -114,7 +109,7 @@ test('hourglass on a plan with no 5-hour window: weekly in the main gauge, week 
   expect(has(main, /weekly/i) && has(main, /30%/) && has(main, /empty in 1h30m/)).toBe(true)
   expect(has(second, /week pace/i) && has(second, new RegExp(`${p}%`))).toBe(true)
   expect(has(second, /context|empty in/i)).toBe(false)
-  expect(has(third, /Fable weekly/i) && has(third, /84%/)).toBe(true)
+  expect(has(third, /context/i) && has(third, /42%/)).toBe(true)
   expect(has(tree, /undefined|NaN/)).toBe(false)
   await ui.unmount()
 })

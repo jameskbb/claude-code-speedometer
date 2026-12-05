@@ -16,12 +16,10 @@ const PANE = 'speedometer'
 const TITLE = 'Speedometer'
 
 const usage = atom({ plugin: 'speedometer', key: 'usage' } as const, null as SpeedoUsage | null, { shape: 'usage-1' })
-// The account's windows as the usage endpoint lists them; null until fetched.
+// The 5-hour and weekly windows Claude Code reports; null until the first reading.
 const limits = atom({ plugin: 'speedometer', key: 'limits' } as const, null as SpeedoLimit[] | null, { shape: 'limits-1' })
 // The session's subagents, newest last; the last 12 are kept.
 const agents = atom({ plugin: 'speedometer', key: 'agents' } as const, [] as SpeedoAgent[], { shape: 'agents-1' })
-// The ponytail plugin's live level for this project (`lite`, `full`, `ultra`), null when off.
-const ponytail = atom({ plugin: 'speedometer', key: 'ponytail' } as const, null as string | null)
 // Per window kind, when the burn rate says it hits 100% (ms), only where that is before its reset.
 const warnings = atom({ plugin: 'speedometer', key: 'warnings' } as const, {} as Record<string, number>, { shape: 'warnings-1' })
 const agentsOpen = atom({ plugin: 'speedometer', key: 'agentsOpen' } as const, false)
@@ -174,22 +172,9 @@ export const minorCells = (p: number | undefined, warn = false) => faceCells(MN,
 // `minimal` draws no gauges: only the session's facts (context, cost, model, turns, agents).
 export const THEMES: readonly string[] = ['eighties-digital-dash', 'silver-bezel', 'classic', 'minimal', ...EXTRA.map(t => t.id)]
 export type Theme = string
-// Old theme ids, renamed to generic ones, so a /config value saved under one
-// still picks the same cluster. Each points straight at a current id, never at
-// another alias: the 0.5.x brand names first, then the 0.6.0 names renamed again.
+// Theme ids from 0.6.0, renamed since, so a /config value saved under one
+// still picks the same cluster. Each points straight at a current id.
 export const THEME_ALIASES: Readonly<Record<string, Theme>> = {
-  'corvette-c4': 'eighties-digital-dash',
-  'mustang-terminator': 'silver-bezel',
-  'lamborghini-huracan': 'hex-supercar',
-  'porsche-911': 'five-dial-sports',
-  'ferrari-f40': 'spartan-supercar',
-  'tron-lightcycle': 'neon-grid',
-  'f1-wheel': 'race-wheel',
-  'skyline-r34': 'boost-screen',
-  'knight-rider': 'scanner-dash',
-  'bel-air-1957': 'fifties-chrome',
-  delorean: 'chrono-console',
-  'wrx-gc8': 'nineties-rally',
   'white-face-muscle': 'silver-bezel',
   'hexagon-tft': 'hex-supercar',
   'tuner-mfd': 'boost-screen',
@@ -234,7 +219,7 @@ const tach: Gauge = { w: SW, rows: SR, cells: tachCells }
 export type Slot = Source | 'auto'
 export const slotOf = (v: unknown): Slot => (typeof v === 'string' && (SOURCES as readonly string[]).includes(v) ? (v as Source) : 'auto')
 
-// What each slot shows. `auto` follows the plan: 5-hour, weekly, model weekly;
+// What each slot shows. `auto` follows the plan: 5-hour, weekly, context fill;
 // on a plan that reports a weekly window but has never reported a 5-hour one
 // this session, weekly moves to the main gauge and week pace (how far through
 // the weekly window the clock is) takes the second. `sawFive` makes that choice stick, so a reading that happens to lack
@@ -244,8 +229,8 @@ export const slotOf = (v: unknown): Slot => (typeof v === 'string' && (SOURCES a
 // already shows.
 export function sources(slots: readonly [Slot, Slot, Slot], all: SpeedoLimit[], sawFive = false, planless = false): [Source, Source, Source] {
   const noFive = !sawFive && !all.some(r => r.kind === 'session') && all.some(r => r.kind === 'weekly_all')
-  const order: Source[] = planless && all.length === 0 ? ['context', 'five-hour', 'weekly', 'model-weekly', 'week-pace']
-    : noFive ? ['weekly', 'week-pace', 'model-weekly', 'context', 'five-hour'] : ['five-hour', 'weekly', 'model-weekly', 'context', 'week-pace']
+  const order: Source[] = planless && all.length === 0 ? ['context', 'five-hour', 'weekly', 'week-pace']
+    : noFive ? ['weekly', 'week-pace', 'context', 'five-hour'] : ['five-hour', 'weekly', 'context', 'week-pace']
   const free = order.filter(o => !slots.includes(o))
   return slots.map(s => (s === 'auto' ? (free.shift() ?? 'context') : s)) as [Source, Source, Source]
 }
@@ -260,10 +245,6 @@ export function bind(source: Source, all: SpeedoLimit[], context?: number, now =
     return { source, label: 'week pace', limit: Number.isFinite(left) ? { kind: 'week_pace', label: 'week pace', percent: Math.round(Math.max(0, Math.min(1, 1 - left / WEEK_MS)) * 100), resetsAt: reset } : undefined }
   }
   if (source === 'context') return { source, label: 'context', limit: context === undefined ? undefined : { kind: 'context', label: 'context', percent: context } }
-  if (source === 'model-weekly') {
-    const scoped = all.find(r => r.kind === 'weekly_scoped')
-    return { source, label: scoped?.label ?? 'model weekly', limit: scoped }
-  }
   return source === 'five-hour' ? { source, label: '5-hour', limit: all.find(r => r.kind === 'session') } : { source, label: 'weekly', limit: all.find(r => r.kind === 'weekly_all') }
 }
 
@@ -278,42 +259,12 @@ export function dials(all: SpeedoLimit[], theme: Theme, slots: readonly [Slot, S
     : [{ ...main, ...arc(DW) }, { ...second, ...arc(DW) }, { ...third, ...arc(DW) }]
 }
 
-// The engine only reports the 5-hour and weekly windows: all the gauges show
-// with the usage endpoint off, and the fallback while it has not answered.
+// The windows the engine reports, under the plugin's own kinds and labels.
 const fromEngine = (rl: SpeedoUsage['rateLimits']): SpeedoLimit[] =>
   rl.flatMap(r =>
     r.kind === 'five_hour' ? [{ kind: 'session', label: '5-hour', percent: r.percentUsed, resetsAt: r.resetsAt }]
     : r.kind === 'seven_day' ? [{ kind: 'weekly_all', label: 'weekly', percent: r.percentUsed, resetsAt: r.resetsAt }]
     : [])
-
-const USAGE_URL = 'https://api.anthropic.com/api/oauth/usage'
-const FETCH_MS = 5_000
-
-type UsageLimitRow = { kind?: unknown; percent?: unknown; resets_at?: unknown; scope?: { model?: { display_name?: unknown } | null } | null }
-
-// Reads the account's windows as /usage does: `limits[]`, the scoped weekly
-// one carrying the model it scopes. Null when the host has no first-party
-// credential or the call fails; the caller keeps what it had.
-async function fetchLimits($: EngineOf): Promise<SpeedoLimit[] | null> {
-  const auth = (await $.session.authorize())?.handle
-  if (!auth) return null
-  // The host's fetch takes no timeout, so a stalled request gives up after
-  // FETCH_MS rather than holding the session's hooks; the wait is cancelled
-  // as soon as the answer comes.
-  const stop = new AbortController()
-  const late = $.clock.sleep(FETCH_MS, { signal: stop.signal }).then(() => null, () => null)
-  const r = await Promise.race([$.http.fetch(USAGE_URL, { auth, headers: { 'anthropic-beta': 'oauth-2025-04-20' } }), late])
-  stop.abort()
-  if (!r?.ok) return null
-  const rows = (JSON.parse(r.text) as { limits?: UsageLimitRow[] }).limits
-  if (!Array.isArray(rows)) return null
-  return rows.flatMap(row => {
-    if (typeof row.kind !== 'string' || typeof row.percent !== 'number') return []
-    const model = row.scope?.model?.display_name
-    const label = row.kind === 'session' ? '5-hour' : row.kind === 'weekly_all' ? 'weekly' : typeof model === 'string' ? `${model} weekly` : row.kind.replace(/_/g, ' ')
-    return [{ kind: row.kind, label, percent: Math.round(row.percent * 10) / 10, resetsAt: typeof row.resets_at === 'string' ? row.resets_at : undefined }]
-  })
-}
 
 const pick = (u: { context: { percent?: number; tokens?: number; window: number }; rateLimits: SpeedoUsage['rateLimits']; cost?: { usd: number } }): SpeedoUsage => ({
   percent: u.context.percent,
@@ -415,75 +366,20 @@ async function remember($: EngineOf, all: SpeedoLimit[], now: number, h: Hours) 
   toasted = new Set([...toasted].filter(k => k in warn))
 }
 
-// Ponytail keeps its live mode per project at ~/.claude/ponytail-modes/<sha256 of the
-// project root>, plus a shared ~/.claude/.ponytail-active; no file means off.
-// Read on session start and each turn; written only by cyclePonytail, when the
-// person presses the band's ponytail badge.
-async function ponytailFlags($: EngineOf): Promise<string[]> {
-  const home = (await $.env.get('HOME')) ?? (await $.env.get('USERPROFILE'))
-  if (!home) return []
-  const root = await $.session.root()
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(root))
-  const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
-  return [`${home}/.claude/ponytail-modes/${hex}`, `${home}/.claude/.ponytail-active`]
-}
-
-async function readPonytail($: EngineOf): Promise<string | null> {
-  const [flag] = await ponytailFlags($)
-  if (!flag) return null
-  const text = await $.fs.read(flag).catch(() => '')
-  const level = text.trim().split(/\s+/)[0] ?? ''
-  return level && level !== 'off' ? level : null
-}
-
-const LEVELS = ['lite', 'full', 'ultra']
-
-// Writes the next level the way ponytail's own /ponytail command does (its
-// project flag and the shared one), and tells the model, which already holds
-// the level table from its session-start rules.
-async function cyclePonytail($: EngineOf, current: string) {
-  const next = LEVELS[(LEVELS.indexOf(current) + 1) % LEVELS.length] ?? 'full'
-  for (const flag of await ponytailFlags($)) await $.fs.write(flag, next)
-  await update($, ponytail, () => next)
-  await $.session.append({ message: { type: 'user', content: [{ type: 'text', text: `PONYTAIL MODE CHANGED: level ${next}` }] } })
-}
-
-// Runs at most once a minute, a failed or refused call included, so an outage
-// never turns into a retry on every measurement and the burn-rate history
-// takes one sample a minute. With the usage endpoint off (the default) the
-// gauges show the engine's own two windows and nothing leaves the session.
-// With it on, the endpoint is asked on that cadence and the engine's windows
-// stand in until the first answer. A failure is dropped whole: nothing of the
-// request or its error is logged or shown.
-async function refresh($: EngineOf, rl: SpeedoUsage['rateLimits'], h: Hours, endpoint: boolean) {
+// The gauges follow the engine's windows on every measurement; the burn-rate
+// history takes one sample a minute.
+async function refresh($: EngineOf, rl: SpeedoUsage['rateLimits'], h: Hours) {
   const now = await $.clock.now()
   const due = now - fetchedAt > 60_000
   if (due) fetchedAt = now
-  if (!endpoint) {
-    const own = fromEngine(rl)
-    await update($, limits, () => own)
-    if (due && own.length) await remember($, own, now, h)
-    return
-  }
-  const fresh = due ? await fetchLimits($).catch(() => null) : null
-  if (fresh) {
-    await update($, limits, () => fresh)
-    await remember($, fresh, now, h)
-    return
-  }
-  // No new answer: the engine's own windows stay live, and any window only
-  // the endpoint reports (the per-model one) keeps its last reading.
   const own = fromEngine(rl)
-  const kinds = new Set(own.map(l => l.kind))
-  await update($, limits, had => [...own, ...(had ?? []).filter(l => !kinds.has(l.kind))])
+  await update($, limits, () => own)
   if (due && own.length) await remember($, own, now, h)
 }
 
 export const register: Register = (on, options) => {
   let theme = resolveTheme(options.theme)
   const hours = parseHours(String(options.workStart ?? '08:00'), String(options.workEnd ?? '17:00'), options.weekends === true, options.wallClock !== false)
-  // Off by default: the usage endpoint is asked only when the person turns this on.
-  const usageEndpoint = options.usageEndpoint === true
   const slots = [slotOf(options.gauge1), slotOf(options.gauge2), slotOf(options.gauge3)] as const
   // Set once the plan has reported a 5-hour window, or any window, this
   // session, and once a reply has been measured; see sources().
@@ -498,9 +394,7 @@ export const register: Register = (on, options) => {
     await $.command.register({ name: 'speedometer', description: 'Open the context speedometer pane' })
     const seed = pick(await $.session.usage())
     await update($, usage, () => seed)
-    await refresh($, seed.rateLimits, hours, usageEndpoint)
-    const level = await readPonytail($)
-    await update($, ponytail, () => level)
+    await refresh($, seed.rateLimits, hours)
     void $.ui.open({ id: PANE, title: TITLE })
     return next(e)
   })
@@ -514,7 +408,7 @@ export const register: Register = (on, options) => {
     measured = true
     const u = pick(e)
     await update($, usage, () => u)
-    await refresh($, u.rateLimits, hours, usageEndpoint)
+    await refresh($, u.rateLimits, hours)
     const p = u.percent
     if (p !== undefined) {
       const crossed = THRESHOLDS.filter(t => p >= t).pop() ?? 0
@@ -540,9 +434,6 @@ export const register: Register = (on, options) => {
       startedAt = await $.clock.now()
       tools = 0
       await update($, mode, () => 'working')
-      // Ponytail's own UserPromptSubmit hook has run by now.
-      const level = await readPonytail($)
-      await update($, ponytail, () => level)
     }
     return next(e)
   })
@@ -600,10 +491,10 @@ export const register: Register = (on, options) => {
   // whether or not a slot shows that window: one off the dials still stops the
   // session. Context is never warned; its fill is the ctx bar.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    const [u, t, m, ag, pt, warn, l] = await Promise.all([read($, usage), read($, turn), read($, mode), read($, agents), read($, ponytail), read($, warnings), read($, limits)])
+    const [u, t, m, ag, warn, l] = await Promise.all([read($, usage), read($, turn), read($, mode), read($, agents), read($, warnings), read($, limits)])
     if (e.props.hasSurvey || !u) return next(e)
     const running = ag.filter(a => a.status === 'running').length
-    const { Box, Text, Button } = $.ui.resolve(e)
+    const { Box, Text } = $.ui.resolve(e)
     const p = u.percent
     const badge = BADGE[m]
     const tone: Color = p === undefined ? 'inactive' : zone(p)
@@ -619,18 +510,13 @@ export const register: Register = (on, options) => {
         {u.usd !== undefined && <Text dimColor>${u.usd.toFixed(2)}</Text>}
         {t.count > 0 && <Text dimColor>turn {t.count} · {seconds(t.lastMs)} · {t.tools} tool{t.tools === 1 ? '' : 's'}</Text>}
         {running > 0 && <Text color="claude">▶ {running} agent{running === 1 ? '' : 's'}</Text>}
-        {pt !== null && (
-          <Button key="ponytail" plain onPress={() => cyclePonytail($, pt)}>
-            <Text color={pt === 'ultra' ? 'warning' : 'suggestion'} bold>ponytail {pt}</Text>
-          </Button>
-        )}
         {Object.keys(warn).map(k => <Text color="error" bold>! {(l ?? []).find(x => x.kind === k)?.label ?? k.replace(/_/g, ' ')}</Text>)}
       </Box>
     )
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const [u, l, t, m, ag, pt, warn, open, model, now] = await Promise.all([read($, usage), read($, limits), read($, turn), read($, mode), read($, agents), read($, ponytail), read($, warnings), read($, agentsOpen), $.session.model(), $.clock.now()])
+    const [u, l, t, m, ag, warn, open, model, now] = await Promise.all([read($, usage), read($, limits), read($, turn), read($, mode), read($, agents), read($, warnings), read($, agentsOpen), $.session.model(), $.clock.now()])
     const p = u?.percent
     // shortcut: a subagent's window is taken as the main model's; upgrade when the API reports a per-agent window.
     const window = u?.window ?? 200_000
@@ -653,8 +539,6 @@ export const register: Register = (on, options) => {
         {u?.usd !== undefined ? `$${u.usd.toFixed(2)}` : '–'}
         <Text dimColor>{'   model  '}</Text>
         {model}
-        <Text dimColor>{'   ponytail  '}</Text>
-        {pt === null ? <Text dimColor>off</Text> : <Text color={pt === 'ultra' ? 'warning' : 'suggestion'} bold>{pt}</Text>}
       </Text>,
       <Text>
         <Text dimColor>{'turns    '}</Text>
