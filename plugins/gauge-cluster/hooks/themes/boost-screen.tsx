@@ -125,14 +125,14 @@ export const theme: ThemeDef = {
     const pair = (k: string, v: string) => <Text wrap="truncate-end"><Text color={TX.amber} bold>{k.padEnd(7)}</Text><Text color={TX.white} bold>{v}</Text></Text>
     // A bar graph: its name and reset over the bar, the percent and the
     // window beside it, and the warning under it.
-    const graph = (name: string, right: string, readout: string, sub: string, cells: string, key: string, warn?: unknown) => (
+    const graph = (name: string, right: string, readout: string, sub: string, cells: string, itemId: string, warn?: unknown) => (
       <Box flexDirection="column" width={BARW + BRW} flexShrink={0}>
         <Box flexDirection="row" width={BARW} justifyContent="space-between">
           {t(name, TX.amber, true)}
           {t(right, TX.dim)}
         </Box>
         <Box flexDirection="row">
-          <Raster key={key} columns={BARW} rows={BROWS} cells={cells} />
+          <Raster key={itemId} columns={BARW} rows={BROWS} cells={cells} />
           <Box flexDirection="column" width={BRW} paddingLeft={1}>
             {t(readout, TX.white, true)}
             {t(sub, TX.blue)}

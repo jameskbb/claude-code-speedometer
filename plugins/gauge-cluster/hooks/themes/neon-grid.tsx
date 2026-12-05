@@ -104,9 +104,9 @@ export const theme: ThemeDef = {
   category: 'vehicles',
   gauges: (main, second, third) => [{ ...main, ...big }, { ...second, ...side }, { ...third, ...orange }],
   draw: ({ ui: { Box, Text, Raster }, main, second, third, warned, reset, empty, context, turn, running }: ThemeCtx) => {
-    const ring = (d: Dial, c: Glow, width: number, key: string) => (
+    const ring = (d: Dial, c: Glow, width: number, itemId: string) => (
       <Box flexDirection="column" width={width} flexShrink={0} alignItems="center">
-        <Raster key={key} columns={d.w} rows={d.rows} cells={d.cells(d.limit?.percent, warned(d))} />
+        <Raster key={itemId} columns={d.w} rows={d.rows} cells={d.cells(d.limit?.percent, warned(d))} />
         <Text color={c.text} bold>{reading(d)}</Text>
         <Text color={c.text} wrap="truncate-end">{d.label.toUpperCase()}</Text>
         <Text color={c.soft} wrap="truncate-end">{line(reset(d))}</Text>

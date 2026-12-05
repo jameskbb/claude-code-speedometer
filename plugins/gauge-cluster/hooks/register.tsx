@@ -197,7 +197,7 @@ export const slotOf = (v: unknown): Slot => (typeof v === 'string' && (SOURCES a
 // this session, weekly moves to the main gauge and week pace (how far through
 // the weekly window the clock is) takes the second. `sawFive` makes that choice stick, so a reading that happens to lack
 // the 5-hour window never reshuffles the gauges. A `planless` session (one that
-// has had a reply measured and never reported any window, as with an API key)
+// has had a reply measured and never reported any window, as when signed in without a plan)
 // puts context fill on the main gauge. Auto slots skip any source a set slot
 // already shows.
 export function sources(slots: readonly [Slot, Slot, Slot], all: SpeedoLimit[], sawFive = false, planless = false): [Source, Source, Source] {
@@ -583,9 +583,9 @@ export const register: Register = (on, options) => {
       // gauge (the weekly window by default), context, last turn's tools (full
       // at 20), running agents (full at 5). The fuel gauge is too narrow for a
       // label, so the second gauge's own label, percent and reset sit under the four.
-      const small = (key: string, label: string, gauge: number | undefined, value: string, warnIt = false) => (
+      const small = (itemId: string, label: string, gauge: number | undefined, value: string, warnIt = false) => (
         <Box flexDirection="column" width={12} flexShrink={0} alignItems="center">
-          <Raster key={key} columns={MN} rows={MN / 2} cells={key === 'fuel' ? second.cells(gauge, warnIt) : minorCells(gauge, warnIt)} />
+          <Raster key={itemId} columns={MN} rows={MN / 2} cells={itemId === 'fuel' ? second.cells(gauge, warnIt) : minorCells(gauge, warnIt)} />
           <Text wrap="truncate-end"><Text color={SN.silver}>{label} </Text><Text color="#ffffff" bold>{value}</Text></Text>
         </Box>
       )

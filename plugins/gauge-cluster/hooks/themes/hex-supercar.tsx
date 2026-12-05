@@ -170,9 +170,9 @@ export const theme: ThemeDef = {
         {info.flatMap(([k, v]) => cell('#3c3c3c', k, v))}
       </Box>
     )
-    const arc = (d: Dial, key: string) => (
+    const arc = (d: Dial, itemId: string) => (
       <Box flexDirection="column" width={AW} flexShrink={0}>
-        <Raster key={key} columns={AW} rows={AR} cells={d.cells(d.limit?.percent, warned(d))} />
+        <Raster key={itemId} columns={AW} rows={AR} cells={d.cells(d.limit?.percent, warned(d))} />
       </Box>
     )
     const now = main.limit ? mode(main.limit.percent).name : ''

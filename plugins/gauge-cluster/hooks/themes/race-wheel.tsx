@@ -174,13 +174,13 @@ export const theme: ThemeDef = {
   draw: ({ ui: { Box, Text, Raster }, main, second, third, warned, reset, empty, context, turn, running }: ThemeCtx) => {
     const tone = (d: Dial) => (d.limit ? (d.limit.percent >= 80 ? 'error' : d.limit.percent >= 50 ? 'warning' : 'success') : TX.grey)
     // A gauge's lines under its rotary or the LCD, then one button's readout.
-    const under = (d: Dial, w: number, dot: string, key: string, value: string) => (
+    const under = (d: Dial, w: number, dot: string, itemId: string, value: string) => (
       <Box flexDirection="column" width={w} flexShrink={0} alignItems="center">
         <Text color={tone(d)} bold>{reading(d)}</Text>
         <Text color={TX.white} wrap="truncate-end">{d.label}</Text>
         <Text color={TX.grey} wrap="truncate-end">{line(reset(d))}</Text>
         {warned(d) ? <Text color="error" bold inverse wrap="truncate-end">{` ${empty(d)} `}</Text> : <Text> </Text>}
-        <Text wrap="truncate-end"><Text color={dot}>{'● '}</Text><Text color={TX.grey}>{`${key} `}</Text><Text color={TX.white} bold>{value}</Text></Text>
+        <Text wrap="truncate-end"><Text color={dot}>{'● '}</Text><Text color={TX.grey}>{`${itemId} `}</Text><Text color={TX.white} bold>{value}</Text></Text>
       </Box>
     )
     const cells = wheelCells({ main: main.limit?.percent, second: second.limit?.percent, third: third.limit?.percent, warn: [warned(main), warned(second), warned(third)] })

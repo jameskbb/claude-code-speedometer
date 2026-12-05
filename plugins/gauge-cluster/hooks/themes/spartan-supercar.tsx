@@ -84,9 +84,9 @@ export const theme: ThemeDef = {
   category: 'vehicles',
   gauges: (main, second, third) => [{ ...main, ...tach }, { ...second, ...side }, { ...third, ...side }],
   draw: ({ ui: { Box, Text, Raster }, main, second, third, warned, reset, empty, context, turn, running }: ThemeCtx) => {
-    const gauge = (d: Dial, width: number, key: string) => (
+    const gauge = (d: Dial, width: number, itemId: string) => (
       <Box flexDirection="column" width={width} flexShrink={0} alignItems="center">
-        <Raster key={key} columns={d.w} rows={d.rows} cells={d.cells(d.limit?.percent, warned(d))} />
+        <Raster key={itemId} columns={d.w} rows={d.rows} cells={d.cells(d.limit?.percent, warned(d))} />
         <Text color={SS.white} bold>{reading(d)}</Text>
         <Text color={SS.orange} wrap="truncate-end">{d.label}</Text>
         <Text color={SS.grey} wrap="truncate-end">{line(reset(d))}</Text>
@@ -96,9 +96,9 @@ export const theme: ThemeDef = {
     // Water temperature carries the context, oil the last turn's tool calls
     // (full at 20), boost the running subagents (full at 5), and the clock
     // the last turn's time (full at two minutes).
-    const small = (key: string, label: string, gauge: number | undefined, value: string) => (
+    const small = (itemId: string, label: string, gauge: number | undefined, value: string) => (
       <Box flexDirection="column" width={SM + 2} flexShrink={0} alignItems="center">
-        <Raster key={key} columns={SM} rows={SM / 2} cells={smallCells(gauge)} />
+        <Raster key={itemId} columns={SM} rows={SM / 2} cells={smallCells(gauge)} />
         <Text wrap="truncate-end"><Text color={SS.orange}>{label} </Text><Text color={SS.white} bold>{value}</Text></Text>
       </Box>
     )
