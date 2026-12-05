@@ -1,4 +1,4 @@
-import { expect, mock, test } from 'claude-code/testing'
+import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
 import { afterWorking, bind, barCells, categoryOf, dialCells, dialRows, dials, faceCells, FR, FW, minorCells, MJ, MN, parseHours, project, slotOf, sources, SR, SW, sweepCells, tachCells, THEMES, workingMs } from '../hooks/register'
 
@@ -20,11 +20,11 @@ const BAND = {
   plugin: 'speedometer',
   component: 'AbovePrompt',
   requestId: 'above-prompt',
-  props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 120, scroll: { offset: 0, bodyRows: 9 }, view: {} },
+  props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 120, scroll: { offset: 0, bodyRows: 9 }, view: {} },
 } as const
 
 // What an earlier turn stored, seeded beneath the plugin; returns what fs.write was handed.
-const seed = (on: Parameters<Parameters<typeof test>[1]>[1]) => {
+const seed = (on: Parameters<TestBody>[1]) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
   on('session.root', () => ({ value: '/proj' }))
@@ -219,8 +219,8 @@ test('the silver-bezel theme draws the pane too', { options: { theme: 'silver-be
 // The usage endpoint, seen from beneath the plugin: what it asks, and what it
 // does when the answer fails or never comes.
 const HANDLE = 'handle-that-must-not-leak'
-const MEASURE = { context: { window: 200000 }, rateLimits: [], changed: ['context'] } as const
-const endpoint = (on: Parameters<Parameters<typeof test>[1]>[1], answer: (n: number) => unknown) => {
+const MEASURE = { context: { window: 200000 }, rateLimits: [], changed: ['context' as const] }
+const endpoint = (on: Parameters<TestBody>[1], answer: (n: number) => unknown) => {
   const clock = mock.clock(on, { now: 1_800_000_000_000 })
   const stored: Record<string, unknown> = {}
   on('store.get', (_, e) => ({ value: stored[e.key] }))
@@ -302,7 +302,7 @@ test('with the endpoint on but failing, the engine windows stay live and burn ra
   await $.session.measure(measure(40))
   await clock.advance(61_000)
   await $.session.measure(measure(45))
-  expect((stored.history as Record<string, { p: number }[]>).session.map(s => s.p)).toEqual([40, 45])
+  expect((stored.history as Record<string, { p: number }[]>).session!.map(s => s.p)).toEqual([40, 45])
 })
 
 test('auto slots follow the plan: no 5-hour window moves weekly to the main gauge and week pace to the second', () => {
@@ -338,7 +338,7 @@ test('auto slots follow the plan: no 5-hour window moves weekly to the main gaug
 
 // A plan with no 5-hour window: auto puts weekly on the main gauge and
 // context fill on the second. `warn` seeds the burn-rate warnings.
-const noFive = (on: Parameters<Parameters<typeof test>[1]>[1], warn: Record<string, number> = {}) => {
+const noFive = (on: Parameters<TestBody>[1], warn: Record<string, number> = {}) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
   on('session.root', () => ({ value: '/proj' }))

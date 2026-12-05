@@ -1,4 +1,4 @@
-import { expect, mock, test } from 'claude-code/testing'
+import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
 import { f40Cells, mainCells, MW, SM, smallCells, tachCells, TW } from '../hooks/themes/spartan-supercar'
 
@@ -28,7 +28,7 @@ const NO_FIVE: Record<string, { value: unknown; version: number }> = {
   },
   usage: { value: { shape: 'usage-1', value: { percent: 42, tokens: 84000, window: 200000, rateLimits: [], usd: 1.23 } }, version: 0 },
 }
-const seedNoFive = (on: Parameters<Parameters<typeof test>[1]>[1]) => {
+const seedNoFive = (on: Parameters<TestBody>[1]) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
   on('session.root', () => ({ value: '/proj' }))

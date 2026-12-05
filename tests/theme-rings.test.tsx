@@ -1,4 +1,4 @@
-import { expect, mock, test } from 'claude-code/testing'
+import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
 import { cut, N, ringCells } from '../hooks/themes/rings'
 
@@ -52,7 +52,7 @@ test('the rings theme draws the pane', { options: { theme: 'rings' } }, async ($
 const WEEKLY_RESET = new Date(2 * 3600_000).toISOString()
 // How far through the weekly window the clock is, as the week-pace dial reads it.
 const pace = (resetsAt: string, now: number) => Math.round(Math.max(0, Math.min(1, 1 - (Date.parse(resetsAt) - now) / (7 * 86_400_000))) * 100)
-const noFive = (on: Parameters<Parameters<typeof test>[1]>[1]) => {
+const noFive = (on: Parameters<TestBody>[1]) => {
   const clock = mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
   on('session.root', () => ({ value: '/proj' }))

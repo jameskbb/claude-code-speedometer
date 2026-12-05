@@ -1,4 +1,4 @@
-import { expect, mock, test } from 'claude-code/testing'
+import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
 import { dials } from '../hooks/register'
 
@@ -49,7 +49,7 @@ const NO_FIVE = [
   { kind: 'weekly_all', label: 'weekly', percent: 30, resetsAt: new Date(2 * 86_400_000).toISOString() },
   { kind: 'weekly_scoped', label: 'Fable weekly', percent: 10 },
 ]
-const plan = (on: Parameters<Parameters<typeof test>[1]>[1]) => {
+const plan = (on: Parameters<TestBody>[1]) => {
   const clock = mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
   on('session.root', () => ({ value: '/proj' }))
@@ -82,7 +82,7 @@ test('nineties-rally on a plan with no 5-hour window: weekly on the main gauge, 
   const clock = plan(on)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /30% weekly/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: new RegExp(`${pace(NO_FIVE[0]!.resetsAt, clock.now())}% week pace`) })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: new RegExp(`${pace(NO_FIVE[0]!.resetsAt!, clock.now())}% week pace`) })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /42% context/ })).toBeUndefined()
   expect(await ui.find({ type: 'Text', text: /10% Fable weekly/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /5-hour/ })).toBeUndefined()

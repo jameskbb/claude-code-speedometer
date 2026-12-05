@@ -1,4 +1,4 @@
-import { expect, mock, test } from 'claude-code/testing'
+import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
 import { batteryCells, BH, BW, theme } from '../hooks/themes/battery'
 
@@ -45,7 +45,7 @@ test('the battery theme draws the pane', { options: { theme: 'battery' } }, asyn
 // A plan with no 5-hour window: only the weekly windows, and context at 42%.
 // The weekly window resets at 02:00 and the mock clock reads 00:00, so
 // 166 of its 168 hours have passed: week pace reads 99%.
-const noFive = (on: Parameters<Parameters<typeof test>[1]>[1]) => {
+const noFive = (on: Parameters<TestBody>[1]) => {
   mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
   on('session.root', () => ({ value: '/proj' }))

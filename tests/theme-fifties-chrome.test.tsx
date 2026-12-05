@@ -1,4 +1,4 @@
-import { expect, mock, test } from 'claude-code/testing'
+import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
 import { dials } from '../hooks/register'
 
@@ -55,7 +55,7 @@ const NO_FIVE = [
   { kind: 'weekly_all', label: 'weekly', percent: 30, resetsAt: new Date(2 * 86_400_000).toISOString() },
   { kind: 'weekly_scoped', label: 'Fable weekly', percent: 10 },
 ]
-const plan = (on: Parameters<Parameters<typeof test>[1]>[1]) => {
+const plan = (on: Parameters<TestBody>[1]) => {
   const clock = mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
   on('session.root', () => ({ value: '/proj' }))
@@ -85,7 +85,7 @@ test('fifties-chrome binds the slots in order, whatever each shows', () => {
 
 test('fifties-chrome on a plan with no 5-hour window: weekly on the main gauge, week pace on the second', { options: { theme: 'fifties-chrome' } }, async ($, on) => {
   const clock = plan(on)
-  const p = pace(NO_FIVE[0]!.resetsAt, clock.now())
+  const p = pace(NO_FIVE[0]!.resetsAt!, clock.now())
   expect(p).toBe(71)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /^weekly$/ })).toBeDefined()

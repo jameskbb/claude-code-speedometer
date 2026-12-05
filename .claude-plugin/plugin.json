@@ -1,7 +1,7 @@
 {
   "name": "speedometer",
   "version": "0.9.0",
-  "description": "A pane with a context-window speedometer, an activity badge, rate limits, cost, model and turn stats",
+  "description": "Your 5-hour, weekly and opt-in per-model usage windows as a gauge cluster in a pane beside the chat, with a one-line band of context, cost and turn stats above the prompt",
   "author": {
     "name": "jameskbb"
   },

@@ -33,7 +33,7 @@ jobs:
       # which needs the CLI but no login. Pinned so a CLI
       # release cannot break CI without a change here; bump it by hand.
       - name: Install Claude Code
-        run: npm install --global @anthropic-ai/claude-code@2.1.317
+        run: npm install --global @anthropic-ai/claude-code@2.1.337
 
       - name: scripts/check.sh
         run: |

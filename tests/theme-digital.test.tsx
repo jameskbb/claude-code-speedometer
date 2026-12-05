@@ -1,4 +1,4 @@
-import { expect, mock, test } from 'claude-code/testing'
+import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
 import { NH, readoutCells, theme, TILE } from '../hooks/themes/digital'
 
@@ -49,7 +49,7 @@ const RESETS_AT = new Date(2 * 3600_000).toISOString()
 const WEEK = 7 * 86_400_000
 // How far through the weekly window the clock is, as the week pace gauge reads it.
 const pace = (resetsAt: string, now: number) => Math.round((1 - (Date.parse(resetsAt) - now) / WEEK) * 100)
-const noFive = (on: Parameters<Parameters<typeof test>[1]>[1]) => {
+const noFive = (on: Parameters<TestBody>[1]) => {
   const clock = mock.clock(on)
   on('session.model', () => ({ value: 'claude-fable-5-1' }))
   on('session.root', () => ({ value: '/proj' }))
