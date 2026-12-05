@@ -15,7 +15,7 @@ const HX = {
 }
 // The drive mode a percent puts the screen in: its name and colour.
 export const mode = (p: number) => (p >= 80 ? { name: 'TRACK', px: HX.track } : p >= 50 ? { name: 'SPORT', px: HX.sport } : { name: 'ROAD', px: HX.road })
-const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`
+const hex = (n: number) => '#' + n.toString(16).padStart(6, '0')
 
 // A 5 by 7 digit font for the readout in the middle of the rev display.
 const FONT: Record<string, string[]> = {
