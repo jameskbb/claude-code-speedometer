@@ -176,11 +176,11 @@ export const theme: ThemeDef = {
       </Box>
     )
     const now = main.limit ? mode(main.limit.percent).name : ''
-    const tokens = context.tokens !== undefined ? ` ${Math.round(context.tokens / 1000)}k` : ''
+    const ctxK = context.tokens !== undefined ? ` ${Math.round(context.tokens / 1000)}k` : ''
     return (
       <Box flexDirection="column">
         <Box flexDirection="row" columnGap={1} paddingX={1} backgroundColor={HX.bg} alignItems="flex-start">
-          {side(second, false, [['CTX', context.percent === undefined ? '––%' : `${context.percent}%${tokens}`], ['COST', context.usd !== undefined ? `$${context.usd.toFixed(2)}` : '–']])}
+          {side(second, false, [['CTX', context.percent === undefined ? '––%' : `${context.percent}%${ctxK}`], ['COST', context.usd !== undefined ? `$${context.usd.toFixed(2)}` : '–']])}
           {arc(second, 'dial-second')}
           <Box flexDirection="column" width={RW} flexShrink={0} alignItems="center">
             <Raster key="dial-main" columns={RW} rows={RW / 2} cells={main.cells(main.limit?.percent, warned(main))} />

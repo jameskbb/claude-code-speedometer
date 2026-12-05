@@ -38,7 +38,7 @@ function digit(ch: string): Glyph {
   const lit = new Set<string>()
   for (const s of DIGIT[ch] ?? '') {
     const [x0, y0, x1, y1] = SEG[s]!
-    for (let y = y0; y <= y1; y += 1) for (let x = x0; x <= x1; x += 1) lit.add(`${x},${y}`)
+    for (let y = y0; y <= y1; y += 1) for (let x = x0; x <= x1; x += 1) lit.add(x + ',' + y)
   }
   // Soften the outer corners for a rounder, quieter face.
   for (const c of ['0,0', '6,0', '0,13', '6,13']) lit.delete(c)

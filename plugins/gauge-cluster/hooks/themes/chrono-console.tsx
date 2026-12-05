@@ -41,15 +41,15 @@ const LETTER: Record<string, string[]> = {
 }
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 
-const ghost8 = new Set(Object.values(SEG).flat().map(([x, y]) => `${x},${y}`))
+const ghost8 = new Set(Object.values(SEG).flat().map(([x, y]) => x + ',' + y))
 
 function glyph(px: Uint32Array, pw: number, x0: number, y0: number, ch: string, tube: Tube) {
   const on = new Set<string>()
-  if (ch in DIGIT) for (const s of DIGIT[ch]!) for (const [x, y] of SEG[s]!) on.add(`${x},${y}`)
-  else LETTER[ch]?.forEach((line, y) => [...line].forEach((c, x) => { if (c === '#') on.add(`${x},${y}`) }))
+  if (ch in DIGIT) for (const s of DIGIT[ch]!) for (const [x, y] of SEG[s]!) on.add(x + ',' + y)
+  else LETTER[ch]?.forEach((line, y) => [...line].forEach((c, x) => { if (c === '#') on.add(x + ',' + y) }))
   for (let y = 0; y < 5; y += 1) {
     for (let x = 0; x < 4; x += 1) {
-      const k = `${x},${y}`
+      const k = x + ',' + y
       if (on.has(k)) px[(y0 + y) * pw + x0 + x] = tube.lit
       else if (ch in DIGIT && ghost8.has(k)) px[(y0 + y) * pw + x0 + x] = tube.ghost
     }
