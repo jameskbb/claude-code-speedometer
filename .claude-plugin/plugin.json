@@ -1,6 +1,6 @@
 {
-  "name": "speedometer",
-  "version": "0.10.0",
+  "name": "gauge-cluster",
+  "version": "0.11.0",
   "description": "Your 5-hour and weekly usage windows as a gauge cluster in a pane beside the chat, with a one-line band of context, cost and turn stats above the prompt",
   "author": {
     "name": "jameskbb"
@@ -10,8 +10,6 @@
   "repository": "https://github.com/jameskbb/claude-code-speedometer",
   "privacyPolicyUrl": "https://github.com/jameskbb/claude-code-speedometer/blob/main/PRIVACY.md",
   "supportUrl": "https://github.com/jameskbb/claude-code-speedometer/issues",
-  "icon": "./.claude-plugin/icon.png",
-  "types": "./types/index.d.ts",
   "userConfig": {
     "theme": {
       "type": "string",
@@ -48,7 +46,7 @@
     "gauge1": {
       "type": "string",
       "title": "Main gauge",
-      "description": "What the main gauge shows (not used by minimal). auto: the 5-hour window, the weekly window on a plan with no 5-hour limit, or context fill when the session reports no plan windows at all (an API key). Or pick one: five-hour, weekly, context (context window fill), week-pace (how far through the weekly window the clock is, to read against weekly used). An auto slot skips a source another slot is set to.",
+      "description": "What the main gauge shows (not used by minimal). auto: the 5-hour window, the weekly window on a plan with no 5-hour limit, or context fill when the session reports no plan windows at all. Or pick one: five-hour, weekly, context (context window fill), week-pace (how far through the weekly window the clock is, to read against weekly used). An auto slot skips a source another slot is set to.",
       "options": [
         "auto",
         "five-hour",

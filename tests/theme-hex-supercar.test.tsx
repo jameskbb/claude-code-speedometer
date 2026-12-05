@@ -3,11 +3,11 @@ import { expect, mock, test, type TestBody } from 'claude-code/testing'
 import { AR, AW, leftArcCells, mode, revCells, rightArcCells, RW, theme } from '../hooks/themes/hex-supercar'
 
 const PANE = {
-  plugin: 'speedometer',
+  plugin: 'gauge-cluster',
   component: 'Pane',
-  requestId: 'speedometer',
+  requestId: 'gauge-cluster',
   props: {
-    title: 'Speedometer',
+    title: 'Gauge cluster',
     isFocused: false,
     bodyColumns: 90,
     placement: 'dock',

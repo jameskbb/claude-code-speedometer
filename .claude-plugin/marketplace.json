@@ -4,11 +4,11 @@
     "name": "jameskbb"
   },
   "metadata": {
-    "description": "Speedometer: Claude Code usage windows as a gauge cluster beside the chat"
+    "description": "Gauge cluster: Claude Code usage windows as a gauge cluster beside the chat"
   },
   "plugins": [
     {
-      "name": "speedometer",
+      "name": "gauge-cluster",
       "source": "./"
     }
   ]

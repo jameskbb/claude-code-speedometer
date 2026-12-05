@@ -3,11 +3,11 @@ import { expect, mock, test, type TestBody } from 'claude-code/testing'
 import { cut, N, ringCells } from '../hooks/themes/rings'
 
 const PANE = {
-  plugin: 'speedometer',
+  plugin: 'gauge-cluster',
   component: 'Pane',
-  requestId: 'speedometer',
+  requestId: 'gauge-cluster',
   props: {
-    title: 'Speedometer',
+    title: 'Gauge cluster',
     isFocused: false,
     bodyColumns: 90,
     placement: 'dock',

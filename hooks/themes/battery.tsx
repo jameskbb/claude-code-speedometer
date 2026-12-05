@@ -15,7 +15,7 @@ export const BH = 12
 const BODY = 23
 const CELLS = 5
 // Inside the shell and a one-pixel gap: 5 cells of 3 pixels with 1-pixel gaps.
-const IN = { x: 2, y: 2, w: 19, h: 8 }
+const IN = { x: 2, y: 2, w: 19, ht: 8 }
 
 export function batteryCells(percent: number | undefined, warn = false, pw = BW, ph = BH): string {
   const px = new Uint32Array(pw * ph).fill(PX.none)
@@ -34,7 +34,7 @@ export function batteryCells(percent: number | undefined, warn = false, pw = BW,
   for (let i = 0; i < lit; i += 1) {
     // Every (span + 1)th column is a gap between cells.
     if ((i + 1) % (span + 1) === 0) continue
-    for (let y = IN.y; y < IN.y + IN.h && y < ph - 2; y += 1) set(IN.x + i, y, colour)
+    for (let y = IN.y; y < IN.y + IN.ht && y < ph - 2; y += 1) set(IN.x + i, y, colour)
   }
   if (warn) {
     // A red exclamation mark beside the terminal.

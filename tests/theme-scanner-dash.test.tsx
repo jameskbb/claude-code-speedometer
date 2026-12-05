@@ -5,11 +5,11 @@ import { dials } from '../hooks/register'
 import { bankCells, BW, ROWS, scannerCells, SCW, theme, voiceCells, VW } from '../hooks/themes/scanner-dash'
 
 const PANE = {
-  plugin: 'speedometer',
+  plugin: 'gauge-cluster',
   component: 'Pane',
-  requestId: 'speedometer',
+  requestId: 'gauge-cluster',
   props: {
-    title: 'Speedometer',
+    title: 'Gauge cluster',
     isFocused: false,
     bodyColumns: 90,
     placement: 'dock',

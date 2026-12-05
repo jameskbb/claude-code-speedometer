@@ -3,10 +3,10 @@ import { expect, mock, test, type TestBody } from 'claude-code/testing'
 import { bigRing, FLOOR, floorCells, FR, thirdRing, RB, ringCells, RS, sideRing } from '../hooks/themes/neon-grid'
 
 const PANE = {
-  plugin: 'speedometer',
+  plugin: 'gauge-cluster',
   component: 'Pane',
-  requestId: 'speedometer',
-  props: { title: 'Speedometer', isFocused: false, bodyColumns: 90, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} },
+  requestId: 'gauge-cluster',
+  props: { title: 'Gauge cluster', isFocused: false, bodyColumns: 90, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} },
 } as const
 
 const size = (cells: string) => Uint8Array.from(atob(cells), c => c.charCodeAt(0)).length

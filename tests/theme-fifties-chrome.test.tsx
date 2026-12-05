@@ -5,11 +5,11 @@ import { dials } from '../hooks/register'
 import { GROWS, GW, ribbonCells, RIBW, ribsCells, roundCells, RROWS, RW, theme } from '../hooks/themes/fifties-chrome'
 
 const PANE = {
-  plugin: 'speedometer',
+  plugin: 'gauge-cluster',
   component: 'Pane',
-  requestId: 'speedometer',
+  requestId: 'gauge-cluster',
   props: {
-    title: 'Speedometer',
+    title: 'Gauge cluster',
     isFocused: false,
     bodyColumns: 90,
     placement: 'dock',

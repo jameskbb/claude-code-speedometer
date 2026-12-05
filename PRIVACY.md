@@ -2,10 +2,10 @@
 
 Effective date: 2026-12-05
 
-This policy covers Speedometer, the Claude Code plugin in this repository
-(`speedometer`, published by GitHub user jameskbb). It says what data the
-plugin reads, where that data goes, how long it is kept, and how to delete
-it. Every statement here can be checked against
+This policy covers Gauge cluster, the Claude Code plugin in this repository
+(`gauge-cluster`, published by GitHub user jameskbb; up to 0.10.0 it was
+named `speedometer`). It says what data the plugin reads, where that data
+goes, how long it is kept, and how to delete it. Every statement here can be checked against
 [`hooks/register.tsx`](hooks/register.tsx), the plugin's only code that runs
 in a session.
 
@@ -27,19 +27,11 @@ in a session.
 To draw the pane and the band, the plugin reads figures the Claude Code
 session already holds: context fill, token counts, session cost, Claude
 Code's own 5-hour and weekly rate-limit readings, the model name, and the
-start, steps and end of turns, tool calls and subagents (their type,
-description, model and token count). These live only in the session's
-in-memory state. They are not written to disk by the plugin and are not sent
+start and end of turns, tool calls and subagents (their type, description,
+model, and the token count Claude Code lists for each). These live only in
+the session's in-memory state. They are not written to disk by the plugin and are not sent
 anywhere. The plugin does not read your prompts, Claude's replies or the
 content of tool calls, other than a subagent's short description.
-
-### Its own settings
-
-The plugin reads the plugin-options block of your Claude Code settings and
-uses only its own entry (the gauge cluster and the other options you set
-under `/config`). If you saved a
-gauge cluster under a name from an earlier version, it saves the same choice
-again under the new name. It writes no other settings.
 
 ### The plugin store (kept on your machine)
 
@@ -49,13 +41,14 @@ readings, each a time and a percent used, and drops any reading older than
 24 hours. It is used only to project the
 [burn-rate warnings](README.md#burn-rate-warnings). A reading is added at
 most once a minute, from the 5-hour and weekly figures Claude Code itself
-reports. The store holds no tokens, prompts, project names or account
-details.
+reports. The store holds no prompts, replies, project names or account
+data.
 
 ### Files, environment and network
 
-The plugin reads and writes no files of its own, reads no environment
-variables and makes no network requests.
+The plugin reads and writes no files of its own, reads and sets no
+environment variables, changes no settings or configuration, and makes no
+network requests.
 
 ## Sharing and sale of data
 
@@ -71,9 +64,11 @@ plugin reads leaves your machine.
 - To delete the stored history at once, delete the plugin's store file. Claude
   Code keeps it as a JSON file named after the plugin in the `plugins/store`
   folder of your Claude Code configuration directory (by default
-  `~/.claude/plugins/store/`, a file whose name starts with `speedometer_`).
+  `~/.claude/plugins/store/`, a file whose name starts with `gauge-cluster_`).
   Deleting it is safe; the plugin starts a new history at the next reading.
-- Uninstalling the plugin (`/plugin uninstall speedometer`) stops all
+  A version installed as `speedometer` (0.10.0 or earlier) kept its file
+  under a name starting with `speedometer_`, which you can delete too.
+- Uninstalling the plugin (`/plugin uninstall gauge-cluster`) stops all
   reading and writing. Delete the store file as above to remove what was kept.
 
 ## Children

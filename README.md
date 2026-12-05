@@ -1,7 +1,7 @@
-# speedometer
+# gauge-cluster
 
 <p align="center">
-  <img src="docs/images/readme-title-speedometer.png" alt="Speedometer title card: the headline Your usage windows, read off a GAUGE CLUSTER, over a green, amber and red tick scale, beside the plugin's own classic pane with three half-dials for the 5-hour window at 62% with an empty-in warning, the weekly window at 37% and context at 42%, over the band and a prompt, with the vu-meter and neon-grid clusters stacked behind it" width="100%">
+  <img src="docs/images/readme-title-gauge-cluster.png" alt="gauge-cluster title card: the headline Your usage windows, read off a GAUGE CLUSTER, over a green, amber and red tick scale, beside the plugin's own classic pane with three half-dials for the 5-hour window at 62% with an empty-in warning, the weekly window at 37% and context at 42%, over the band and a prompt, with the vu-meter and neon-grid clusters stacked behind it" width="100%">
 </p>
 
 <p align="center">
@@ -22,14 +22,16 @@
 At the prompt of a Claude Code terminal session:
 
 ```
-/plugin install speedometer --marketplace jameskbb/claude-code-speedometer
+/plugin install gauge-cluster --marketplace jameskbb/claude-code-speedometer
 ```
 
-Answer `y` to add the marketplace, then pick a scope. The pane opens on its own once the session has a reading; `/speedometer` reopens it if you closed it. Pick a look under `/config`, row **Gauge cluster**.
+Answer `y` to add the marketplace, then pick a scope. The pane opens on its own once the session has a reading; `/gauge-cluster` reopens it if you closed it. Pick a look under `/config`, row **Gauge cluster**.
+
+Installed as `speedometer` (0.10.0 or earlier)? The plugin is now named `gauge-cluster` and its command is `/gauge-cluster` (it was `/speedometer`). Run `/plugin uninstall speedometer`, then the install line above, and pick your options under `/config` again.
 
 ## What you see
 
-- **The pane**: three gauges beside the chat. By default they show the 5-hour window and the weekly window, each with its reset time, and context fill; on a plan with no 5-hour limit, the weekly window, week pace (how far through the week the clock is, so 40% used at 60% pace means you are under budget) and context fill; with no plan windows at all (an API key), context fill on the main gauge. Each gauge can be set to any of these under `/config` (**Main gauge**, **Second gauge**, **Third gauge**). Meters fill green, then yellow past 50%, then red past 80%.
+- **The pane**: three gauges beside the chat. By default they show the 5-hour window and the weekly window, each with its reset time, and context fill; on a plan with no 5-hour limit, the weekly window, week pace (how far through the week the clock is, so 40% used at 60% pace means you are under budget) and context fill; with no plan windows at all, context fill on the main gauge. Each gauge can be set to any of these under `/config` (**Main gauge**, **Second gauge**, **Third gauge**). Meters fill green, then yellow past 50%, then red past 80%.
 - **The band**: one line above the prompt with context usage, an activity badge, session cost, turn stats, running subagents, and `! <window>` for each window on course to run out before it resets, whether or not one of the three gauges shows it. The engine's `[-]` collapses it.
 - **Warnings**: a window on course to run out before it resets turns red and says when, and a toast warns at 80% and 90% context.
 
@@ -45,23 +47,27 @@ Everything below is in [`hooks/register.tsx`](hooks/register.tsx); `claude plugi
 
 ### From the session
 
-It reads the session's own figures through the engine: context fill, token counts, cost, the engine's 5-hour and weekly rate-limit readings, the model name, and the start, step and end of turns, tool calls and subagents (type, description, model and token count). These only draw the pane and the band, live in the session's state and are never written to disk or sent anywhere. It reads no prompt, reply or tool content.
+It reads the session's own figures through the engine: context fill, token counts, cost, the engine's 5-hour and weekly rate-limit readings, the model name, and the start and end of turns, tool calls and subagents (type, description, model, and the token count Claude Code lists for each subagent). These only draw the pane and the band, live in the session's state and are never written to disk or sent anywhere. It reads no prompt, reply or tool content.
 
 ### Plugin store (kept across sessions)
 
 One key, `history`: for each rate-limit window, up to 300 samples of a time and a percent used, none older than 24 hours. It is written at most once a minute, from the 5-hour and weekly figures Claude Code reports. It is read back to work out the [burn-rate warnings](#burn-rate-warnings). Nothing else is stored.
 
-### Its own settings
+### Settings, files and environment variables
 
-It reads the plugin-options block of your Claude Code settings and uses only its own entry. If the saved gauge cluster uses a theme's old name, it saves it once under the new name at session start. It writes no other settings.
-
-### Files and environment variables
-
-It reads and writes no files of its own and reads no environment variables.
+It changes no settings or configuration, reads and sets no environment variables, and reads and writes no files of its own. It reads the options you set under `/config` as Claude Code hands them to it.
 
 ### What it adds to the session
 
-Nothing is ever added to the conversation. The things it shows are local: the pane, the band, and toasts for 80% and 90% context and for a window on course to run out before it resets.
+- **A command**: `/gauge-cluster`, which opens the pane. Its `command.run` hook answers only that command; every other command passes through untouched.
+- **What it shows**: the pane, the band, and toasts for 80% and 90% context and for a window on course to run out before it resets. Nothing is ever added to the conversation.
+
+### What its hooks change
+
+Nothing. Every hook only watches and passes its event on as it came: it changes nothing in a request to the model or in Claude's reply, and it adds, blocks and changes no tool calls. It hooks `session.start`, `session.measure` and `session.compact` for the figures, `turn.start` and `turn.complete` for turn stats, `tool.call` to count tool calls, `agent.spawn` to list subagents, and `ui.render` to draw the pane and the band. It holds no `turn.step` hook, so it never sits in the model's response stream.
+
+- **`tool.call`** (an event that is also a call name): it counts the call, sets the activity badge and, for a subagent's call, reads that agent's token count from Claude Code's agent list. The call runs exactly as it was made.
+- **`agent.spawn`** (an event that a subagent's prompt, settings, instructions and tool list pass through): once the subagent has started, it records the agent's type, description and model for the pane. The spawn goes ahead exactly as it was asked for.
 
 ## The gallery
 
@@ -400,7 +406,7 @@ Under `/config`:
 | Row | Default | What it does |
 |---|---|---|
 | **Gauge cluster** | `classic` | The look of the pane: any id from [the gallery](#the-gallery). |
-| **Main gauge** | `auto` | What the main gauge shows (every theme but `minimal`, which has no gauges): `five-hour`, `weekly`, `context` (context window fill) or `week-pace` (how far through the weekly window the clock is). `auto` shows the 5-hour window, the weekly window on a plan with no 5-hour limit, or context fill when the session reports no plan windows at all (an API key). |
+| **Main gauge** | `auto` | What the main gauge shows (every theme but `minimal`, which has no gauges): `five-hour`, `weekly`, `context` (context window fill) or `week-pace` (how far through the weekly window the clock is). `auto` shows the 5-hour window, the weekly window on a plan with no 5-hour limit, or context fill when the session reports no plan windows at all. |
 | **Second gauge** | `auto` | The same choices. `auto` shows the weekly window, or week pace on a plan with no 5-hour limit. |
 | **Third gauge** | `auto` | The same choices. `auto` shows context fill, or, when another slot is set to context, the first of `five-hour`, `weekly` and `week-pace` that no other slot shows. An `auto` slot never repeats a source another slot is set to. |
 | **Count every hour** | on | Project burn rate over every hour of every day. Off: only the work day set below, Monday to Friday unless **Count weekends** is on. |

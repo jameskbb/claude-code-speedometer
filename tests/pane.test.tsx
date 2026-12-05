@@ -1,13 +1,13 @@
 import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
-import { afterWorking, bind, barCells, categoryOf, dialCells, dialRows, dials, faceCells, FR, FW, minorCells, MJ, MN, parseHours, project, slotOf, sources, SR, SW, sweepCells, tachCells, THEMES, workingMs } from '../hooks/register'
+import { afterWorking, bind, barCells, categoryOf, dialCells, dialRows, dials, faceCells, FR, FW, minorCells, MJ, MN, parseHours, project, resolveTheme, slotOf, sources, SR, SW, sweepCells, tachCells, THEMES, workingMs } from '../hooks/register'
 
 const PANE = {
-  plugin: 'speedometer',
+  plugin: 'gauge-cluster',
   component: 'Pane',
-  requestId: 'speedometer',
+  requestId: 'gauge-cluster',
   props: {
-    title: 'Speedometer',
+    title: 'Gauge cluster',
     isFocused: false,
     bodyColumns: 40,
     placement: 'dock',
@@ -17,7 +17,7 @@ const PANE = {
 } as const
 
 const BAND = {
-  plugin: 'speedometer',
+  plugin: 'gauge-cluster',
   component: 'AbovePrompt',
   requestId: 'above-prompt',
   props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 120, scroll: { offset: 0, bodyRows: 9 }, view: {} },
@@ -115,33 +115,33 @@ test('with no reading the pane says so', async ($, on) => {
 test('a window burning faster than its reset is a warning', async $ => {
   const all = parseHours('00:00', '00:00', true)
   const now = 3_600_000
-  const h = { session: [{ t: 0, p: 40 }, { t: now, p: 70 }], weekly_all: [{ t: 0, p: 10 }, { t: now, p: 11 }] }
+  const hist = { session: [{ t: 0, p: 40 }, { t: now, p: 70 }], weekly_all: [{ t: 0, p: 10 }, { t: now, p: 11 }] }
   const limits = [
     { kind: 'session', label: '5-hour', percent: 70, resetsAt: new Date(now + 2 * 3_600_000).toISOString() },
     { kind: 'weekly_all', label: 'weekly', percent: 11, resetsAt: new Date(now + 2 * 86_400_000).toISOString() },
   ]
-  const w = project(limits, h, now, all)
+  const w = project(limits, hist, now, all)
   expect(w.session).toBe(now + 3_600_000)
   expect(w.weekly_all).toBeUndefined()
 })
 
 test('projection counts work hours only', async $ => {
   // 5 Jan 2026 is a Monday; the 9th a Friday.
-  const h = parseHours('08:00', '17:30', false)
+  const hrs = parseHours('08:00', '17:30', false)
   const at = (hh: number, mm = 0, day = 5) => new Date(2026, 0, day, hh, mm).getTime()
-  expect(workingMs(at(7), at(9), h)).toBe(3_600_000)
-  expect(workingMs(at(17), at(9, 0, 6), h)).toBe(90 * 60_000)
-  expect(afterWorking(at(17), 3_600_000, h)).toBe(at(8, 30, 6))
+  expect(workingMs(at(7), at(9), hrs)).toBe(3_600_000)
+  expect(workingMs(at(17), at(9, 0, 6), hrs)).toBe(90 * 60_000)
+  expect(afterWorking(at(17), 3_600_000, hrs)).toBe(at(8, 30, 6))
   // 30%/working-hour from 70% at 17:00 runs out at 08:30 tomorrow: after a 02:00 reset, so no warning.
   const history = { session: [{ t: at(16), p: 40 }, { t: at(17), p: 70 }] }
   const limit = { kind: 'session', label: '5-hour', percent: 70 }
-  expect(project([{ ...limit, resetsAt: new Date(at(2, 0, 6)).toISOString() }], history, at(17), h).session).toBeUndefined()
-  expect(project([{ ...limit, resetsAt: new Date(at(12, 0, 6)).toISOString() }], history, at(17), h).session).toBe(at(8, 30, 6))
+  expect(project([{ ...limit, resetsAt: new Date(at(2, 0, 6)).toISOString() }], history, at(17), hrs).session).toBeUndefined()
+  expect(project([{ ...limit, resetsAt: new Date(at(12, 0, 6)).toISOString() }], history, at(17), hrs).session).toBe(at(8, 30, 6))
   expect(parseHours('junk', '17:30', false)).toEqual({ start: 0, end: 1440, weekends: false })
   // Friday 17:00 plus one working hour lands Monday 08:30; with weekends on, Saturday.
-  expect(afterWorking(at(17, 0, 9), 3_600_000, h)).toBe(at(8, 30, 12))
-  expect(afterWorking(at(17, 0, 9), 3_600_000, { ...h, weekends: true })).toBe(at(8, 30, 10))
-  expect(workingMs(at(17, 0, 9), at(9, 0, 12), h)).toBe(90 * 60_000)
+  expect(afterWorking(at(17, 0, 9), 3_600_000, hrs)).toBe(at(8, 30, 12))
+  expect(afterWorking(at(17, 0, 9), 3_600_000, { ...hrs, weekends: true })).toBe(at(8, 30, 10))
+  expect(workingMs(at(17, 0, 9), at(9, 0, 12), hrs)).toBe(90 * 60_000)
 })
 
 test('wall-clock projection counts every hour', async $ => {
@@ -390,5 +390,44 @@ test('a slot saved as model-weekly draws as auto', { options: { gauge3: 'model-w
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect((await ui.find({ type: 'Text', text: /^context/ }))?.text).toContain('42%')
   expect(await ui.find({ type: 'Text', text: /undefined|NaN/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+// Session start only watches: it registers /gauge-cluster and opens the pane,
+// and reads or writes no settings. A theme id the plugin does not know (an
+// old renamed one included) draws classic.
+test('session start registers the command and touches no settings', { options: { theme: 'hexagon-tft' } }, async ($, on) => {
+  mock.clock(on)
+  const calls: string[] = []
+  on('settings.read', () => { calls.push('settings.read'); return { value: undefined } as never })
+  on('config.set', (_$, e) => { calls.push('config.set'); return { value: e.value } })
+  on('command.register', (_$, e) => { calls.push(`command ${e.name}`); return { value: { command: e.name } } as never })
+  on('session.usage', () => ({ value: { context: { window: 200_000 }, rateLimits: [], startedAt: 0 } }))
+  on('ui.open', () => ({ value: { isPlaced: false, reason: 'not placed' } }))
+  on('session.start', () => ({ cwd: '/proj' }) as never)
+  on('session.model', () => ({ value: 'claude-fable-5-1' }))
+  await $.session.start({ cwd: '/proj', surface: 'terminal' } as never)
+  expect(calls).toEqual(['command gauge-cluster'])
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ type: 'Text', text: /^5-hour/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('an unknown or renamed theme id draws classic', () => {
+  for (const t of THEMES) expect(resolveTheme(t)).toBe(t)
+  for (const old of ['white-face-muscle', 'hexagon-tft', 'tuner-mfd', 'no-such-theme', undefined, 3]) expect(resolveTheme(old)).toBe('classic')
+})
+
+// A subagent's context comes from the engine's agent list when its turn ends;
+// the plugin holds no turn.step hook.
+test('a subagent reads its context from the agent list when its turn ends', { options: { theme: 'minimal' } }, async ($, on) => {
+  seed(on)
+  on('agent.list', () => ({ value: [{ id: 'a1', tokenCount: 90_000 }] }) as never)
+  on('turn.complete', (_$, e) => ({ text: e.answer }) as never)
+  await $.turn.complete({ agentId: 'a1', answer: '', durationMs: 1, isAborted: false, turnId: 't1', reason: 'answer' } as never)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'agents' })
+  expect((await ui.find({ type: 'Text', text: /Explore/ }))?.text).toContain('90k')
+  await ui.press({ key: 'agents' })
   await ui.unmount()
 })

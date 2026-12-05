@@ -3,11 +3,11 @@ import { expect, mock, test, type TestBody } from 'claude-code/testing'
 import { BIG, bigGlass, glassCells, SMALL, smallGlass } from '../hooks/themes/hourglass'
 
 const PANE = {
-  plugin: 'speedometer',
+  plugin: 'gauge-cluster',
   component: 'Pane',
-  requestId: 'speedometer',
+  requestId: 'gauge-cluster',
   props: {
-    title: 'Speedometer',
+    title: 'Gauge cluster',
     isFocused: false,
     bodyColumns: 90,
     placement: 'dock',
@@ -20,8 +20,8 @@ const size = (cells: string) => Uint8Array.from(atob(cells), c => c.charCodeAt(0
 
 test('each glass fills exactly its grid', () => {
   for (const [p, warn] of [[undefined, false], [0, false], [62, true], [84, false], [100, true]] as const) {
-    expect(size(bigGlass(p, warn))).toBe(BIG.w * (BIG.h / 2) * 12)
-    expect(size(smallGlass(p, warn))).toBe(SMALL.w * (SMALL.h / 2) * 12)
+    expect(size(bigGlass(p, warn))).toBe(BIG.w * (BIG.ht / 2) * 12)
+    expect(size(smallGlass(p, warn))).toBe(SMALL.w * (SMALL.ht / 2) * 12)
     expect(size(glassCells(9, 14, p, warn))).toBe(9 * 7 * 12)
   }
 })

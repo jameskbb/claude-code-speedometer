@@ -17,18 +17,18 @@ const HG = {
 const sandPx = (p: number) => (p >= 80 ? HG.red : p >= 50 ? HG.amber : HG.green)
 
 // The big glass for the main gauge and the two smaller ones.
-export const BIG = { w: 17, h: 24 }
-export const SMALL = { w: 13, h: 20 }
+export const BIG = { w: 17, ht: 24 }
+export const SMALL = { w: 13, ht: 20 }
 
-// A glass w pixels across (odd, so the stream has a centre column) and h
+// A glass w pixels across (odd, so the stream has a centre column) and ht
 // tall (even): a wooden cap top and bottom, brass posts down the sides, and
 // two bulbs meeting at a one-pixel neck.
-export function glassCells(w: number, h: number, percent: number | undefined, warn = false): string {
-  const px = new Uint32Array(w * h).fill(PX.none)
+export function glassCells(w: number, ht: number, percent: number | undefined, warn = false): string {
+  const px = new Uint32Array(w * ht).fill(PX.none)
   const cx = (w - 1) / 2
   const cap = 2
   const top = cap
-  const bottom = h - cap - 1
+  const bottom = ht - cap - 1
   const mid = (top + bottom) / 2
   const wide = cx - 2
   // Half the bulb's inside width at row y: wide near the caps, pinched at the neck.
@@ -40,11 +40,11 @@ export function glassCells(w: number, h: number, percent: number | undefined, wa
   for (let x = 0; x < w; x += 1) {
     px[0 * w + x] = HG.woodHi
     px[1 * w + x] = HG.wood
-    px[(h - 2) * w + x] = HG.wood
-    px[(h - 1) * w + x] = HG.woodLo
+    px[(ht - 2) * w + x] = HG.wood
+    px[(ht - 1) * w + x] = HG.woodLo
   }
   // The posts.
-  for (let y = cap; y < h - cap; y += 1) { px[y * w + 1] = HG.post; px[y * w + w - 2] = HG.postLo }
+  for (let y = cap; y < ht - cap; y += 1) { px[y * w + 1] = HG.post; px[y * w + w - 2] = HG.postLo }
   // The glass outline and the inside cells of each bulb, nearest the sand's resting place first.
   const upper: [number, number, number][] = []
   const lower: [number, number, number][] = []
@@ -80,13 +80,13 @@ export function glassCells(w: number, h: number, percent: number | undefined, wa
   }
   if (warn) {
     // A red seal on the base.
-    for (let x = Math.round(cx) - 1; x <= Math.round(cx) + 1; x += 1) { px[(h - 2) * w + x] = HG.seal; px[(h - 1) * w + x] = HG.seal }
+    for (let x = Math.round(cx) - 1; x <= Math.round(cx) + 1; x += 1) { px[(ht - 2) * w + x] = HG.seal; px[(ht - 1) * w + x] = HG.seal }
   }
-  return encode(px, w, h)
+  return encode(px, w, ht)
 }
 
-export const bigGlass = (p: number | undefined, warn = false) => glassCells(BIG.w, BIG.h, p, warn)
-export const smallGlass = (p: number | undefined, warn = false) => glassCells(SMALL.w, SMALL.h, p, warn)
+export const bigGlass = (p: number | undefined, warn = false) => glassCells(BIG.w, BIG.ht, p, warn)
+export const smallGlass = (p: number | undefined, warn = false) => glassCells(SMALL.w, SMALL.ht, p, warn)
 
 // Each glass stands in a column this wide, room for the empty-in warning.
 const COL = 22
@@ -98,9 +98,9 @@ export const theme: ThemeDef = {
   id: 'hourglass',
   category: 'beyond',
   gauges: (main, second, third) => [
-    { ...main, w: BIG.w, rows: BIG.h / 2, cells: bigGlass },
-    { ...second, w: SMALL.w, rows: SMALL.h / 2, cells: smallGlass },
-    { ...third, w: SMALL.w, rows: SMALL.h / 2, cells: smallGlass },
+    { ...main, w: BIG.w, rows: BIG.ht / 2, cells: bigGlass },
+    { ...second, w: SMALL.w, rows: SMALL.ht / 2, cells: smallGlass },
+    { ...third, w: SMALL.w, rows: SMALL.ht / 2, cells: smallGlass },
   ],
   draw: ({ ui: { Box, Text, Raster }, main, second, third, warned, reset, empty }: ThemeCtx) => {
     const glass = ([slot, d]: Slot) => (

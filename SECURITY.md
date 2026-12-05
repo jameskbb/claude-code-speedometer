@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest released version of Speedometer (the `version` in
+Only the latest released version of the gauge-cluster plugin (the `version` in
 [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) on `main`)
 receives security fixes.
 

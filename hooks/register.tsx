@@ -12,21 +12,21 @@ import type { Category, Dial, Gauge, Source, ThemeCtx } from './themes/kit'
 // Re-exported for the tests, which import the pixel math from here.
 export { dialCells, dialRows, DW }
 
-const PANE = 'speedometer'
-const TITLE = 'Speedometer'
+const PANE = 'gauge-cluster'
+const TITLE = 'Gauge cluster'
 
-const usage = atom({ plugin: 'speedometer', key: 'usage' } as const, null as SpeedoUsage | null, { shape: 'usage-1' })
+const usage = atom({ plugin: 'gauge-cluster', key: 'usage' } as const, null as SpeedoUsage | null, { shape: 'usage-1' })
 // The 5-hour and weekly windows Claude Code reports; null until the first reading.
-const limits = atom({ plugin: 'speedometer', key: 'limits' } as const, null as SpeedoLimit[] | null, { shape: 'limits-1' })
+const limits = atom({ plugin: 'gauge-cluster', key: 'limits' } as const, null as SpeedoLimit[] | null, { shape: 'limits-1' })
 // The session's subagents, newest last; the last 12 are kept.
-const agents = atom({ plugin: 'speedometer', key: 'agents' } as const, [] as SpeedoAgent[], { shape: 'agents-1' })
+const agents = atom({ plugin: 'gauge-cluster', key: 'agents' } as const, [] as SpeedoAgent[], { shape: 'agents-1' })
 // Per window kind, when the burn rate says it hits 100% (ms), only where that is before its reset.
-const warnings = atom({ plugin: 'speedometer', key: 'warnings' } as const, {} as Record<string, number>, { shape: 'warnings-1' })
-const agentsOpen = atom({ plugin: 'speedometer', key: 'agentsOpen' } as const, false)
-const turn = atom({ plugin: 'speedometer', key: 'turn' } as const, { count: 0, lastMs: 0, tools: 0 } as SpeedoTurn, { shape: 'turn-1' })
-const mode = atom({ plugin: 'speedometer', key: 'mode' } as const, 'idle' as SpeedoMode)
+const warnings = atom({ plugin: 'gauge-cluster', key: 'warnings' } as const, {} as Record<string, number>, { shape: 'warnings-1' })
+const agentsOpen = atom({ plugin: 'gauge-cluster', key: 'agentsOpen' } as const, false)
+const turn = atom({ plugin: 'gauge-cluster', key: 'turn' } as const, { count: 0, lastMs: 0, tools: 0 } as SpeedoTurn, { shape: 'turn-1' })
+const mode = atom({ plugin: 'gauge-cluster', key: 'mode' } as const, 'idle' as SpeedoMode)
 // The highest warning threshold already toasted; reset on compaction.
-const warned = atom({ plugin: 'speedometer', key: 'warned' } as const, 0)
+const warned = atom({ plugin: 'gauge-cluster', key: 'warned' } as const, 0)
 
 const THRESHOLDS = [80, 90]
 const BADGE: Record<SpeedoMode, { glyph: string; label: string; color: Color }> = {
@@ -172,36 +172,9 @@ export const minorCells = (p: number | undefined, warn = false) => faceCells(MN,
 // `minimal` draws no gauges: only the session's facts (context, cost, model, turns, agents).
 export const THEMES: readonly string[] = ['eighties-digital-dash', 'silver-bezel', 'classic', 'minimal', ...EXTRA.map(t => t.id)]
 export type Theme = string
-// Theme ids from 0.6.0, renamed since, so a /config value saved under one
-// still picks the same cluster. Each points straight at a current id.
-export const THEME_ALIASES: Readonly<Record<string, Theme>> = {
-  'white-face-muscle': 'silver-bezel',
-  'hexagon-tft': 'hex-supercar',
-  'tuner-mfd': 'boost-screen',
-}
-// The theme a /config value picks: a current id, an old id's new one, else classic.
+// The theme a /config value picks: a current id, else classic.
 export function resolveTheme(value: unknown): Theme {
-  const id = typeof value === 'string' ? (THEME_ALIASES[value] ?? value) : undefined
-  return THEMES.find(t => t === id) ?? 'classic'
-}
-// The engine drops a stored value that is not among the field's `options`, so
-// an old id reaches register as unset. This reads the saved value itself and
-// answers its new id, or undefined when no old id is saved.
-export async function savedAlias($: EngineOf): Promise<Theme | undefined> {
-  const configs = (await $.settings.read({ key: 'pluginConfigs' })) as Record<string, { options?: Record<string, unknown> }> | undefined
-  for (const [plugin, config] of Object.entries(configs ?? {})) {
-    if (plugin !== 'speedometer' && !plugin.startsWith('speedometer@')) continue
-    const saved = config?.options?.theme
-    if (typeof saved === 'string' && THEME_ALIASES[saved]) return THEME_ALIASES[saved]
-  }
-  return undefined
-}
-// At session start: a theme saved under an old id is saved again under its new
-// one, so /config shows it, and the new id is answered for this load to draw.
-async function adoptRenamedTheme($: EngineOf): Promise<Theme | undefined> {
-  const renamed = await savedAlias($).catch(() => undefined)
-  if (renamed) await $.config.set({ key: 'speedometer.theme', value: renamed }).catch(() => undefined)
-  return renamed
+  return THEMES.find(t => t === value) ?? 'classic'
 }
 // The README category of each theme (Plain is 'classic'): the built-ins here,
 // every other theme from its ThemeDef.
@@ -303,25 +276,25 @@ export function parseHours(start: string, end: string, weekends: boolean, every 
 const dayStart = (t: number) => new Date(new Date(t).setHours(0, 0, 0, 0)).getTime()
 const MIN = 60_000
 const nextDay = (day: number) => dayStart(day + DAY + DAY / 2)
-const isOff = (day: number, h: Hours) => !h.weekends && [0, 6].includes(new Date(day).getDay())
+const isOff = (day: number, hrs: Hours) => !hrs.weekends && [0, 6].includes(new Date(day).getDay())
 
 // Working milliseconds between a and b.
-export function workingMs(a: number, b: number, h: Hours): number {
+export function workingMs(a: number, b: number, hrs: Hours): number {
   let sum = 0
   for (let day = dayStart(a); day <= b && day < a + 400 * DAY; day = nextDay(day)) {
-    if (isOff(day, h)) continue
-    sum += Math.max(0, Math.min(b, day + h.end * MIN) - Math.max(a, day + h.start * MIN))
+    if (isOff(day, hrs)) continue
+    sum += Math.max(0, Math.min(b, day + hrs.end * MIN) - Math.max(a, day + hrs.start * MIN))
   }
   return sum
 }
 
 // The wall-clock time by which `ms` of working time has passed from `from`.
-export function afterWorking(from: number, ms: number, h: Hours): number {
+export function afterWorking(from: number, ms: number, hrs: Hours): number {
   let left = ms
   for (let day = dayStart(from); day < from + 400 * DAY; day = nextDay(day)) {
-    if (isOff(day, h)) continue
-    const open = Math.max(from, day + h.start * MIN)
-    const room = day + h.end * MIN - open
+    if (isOff(day, hrs)) continue
+    const open = Math.max(from, day + hrs.start * MIN)
+    const room = day + hrs.end * MIN - open
     if (room <= 0) continue
     if (left <= room) return open + left
     left -= room
@@ -331,32 +304,32 @@ export function afterWorking(from: number, ms: number, h: Hours): number {
 
 // Projects each window from its slope over working time; a window whose slope
 // reaches 100% before its reset is a warning, keyed by kind to the time it runs out.
-export function project(all: SpeedoLimit[], history: Record<string, Sample[]>, now: number, h: Hours): Record<string, number> {
+export function project(all: SpeedoLimit[], history: Record<string, Sample[]>, now: number, hrs: Hours): Record<string, number> {
   const out: Record<string, number> = {}
   for (const l of all) {
     if (!l.resetsAt) continue
     const resetsAt = Date.parse(l.resetsAt)
-    let samples = (history[l.kind] ?? []).filter(s => workingMs(s.t, now, h) <= lookback(l.kind))
+    let samples = (history[l.kind] ?? []).filter(s => workingMs(s.t, now, hrs) <= lookback(l.kind))
     // A drop is a reset: only what came after it describes this window.
     for (let i = samples.length - 1; i > 0; i -= 1) if ((samples[i]?.p ?? 0) < (samples[i - 1]?.p ?? 0)) { samples = samples.slice(i); break }
     const first = samples[0]
     const last = samples[samples.length - 1]
     if (!first || !last) continue
-    const span = workingMs(first.t, last.t, h)
+    const span = workingMs(first.t, last.t, hrs)
     if (span < 10 * MIN) continue
     const rate = (last.p - first.p) / span
     if (rate <= 0) continue
-    const emptyAt = afterWorking(now, (100 - l.percent) / rate, h)
+    const emptyAt = afterWorking(now, (100 - l.percent) / rate, hrs)
     if (emptyAt < resetsAt) out[l.kind] = emptyAt
   }
   return out
 }
 
-async function remember($: EngineOf, all: SpeedoLimit[], now: number, h: Hours) {
+async function remember($: EngineOf, all: SpeedoLimit[], now: number, hrs: Hours) {
   const had = ((await $.store.get(HISTORY)) ?? {}) as Record<string, Sample[]>
   for (const l of all) had[l.kind] = [...(had[l.kind] ?? []).filter(s => now - s.t <= DAY), { t: now, p: l.percent }].slice(-300)
   await $.store.set(HISTORY, had)
-  const warn = project(all, had, now, h)
+  const warn = project(all, had, now, hrs)
   await update($, warnings, () => warn)
   for (const [kind, at] of Object.entries(warn)) {
     if (toasted.has(kind)) continue
@@ -368,17 +341,24 @@ async function remember($: EngineOf, all: SpeedoLimit[], now: number, h: Hours) 
 
 // The gauges follow the engine's windows on every measurement; the burn-rate
 // history takes one sample a minute.
-async function refresh($: EngineOf, rl: SpeedoUsage['rateLimits'], h: Hours) {
+async function refresh($: EngineOf, rl: SpeedoUsage['rateLimits'], hrs: Hours) {
   const now = await $.clock.now()
   const due = now - fetchedAt > 60_000
   if (due) fetchedAt = now
   const own = fromEngine(rl)
   await update($, limits, () => own)
-  if (due && own.length) await remember($, own, now, h)
+  if (due && own.length) await remember($, own, now, hrs)
+}
+
+// A subagent's context as the engine's agent list last counted it (its latest
+// request's input and its output), read when it calls a tool or its turn ends.
+async function agentTokens($: EngineOf, id: string): Promise<number | undefined> {
+  const list = await $.agent.list().catch(() => [])
+  return list.find(a => a.id === id)?.tokenCount || undefined
 }
 
 export const register: Register = (on, options) => {
-  let theme = resolveTheme(options.theme)
+  const theme = resolveTheme(options.theme)
   const hours = parseHours(String(options.workStart ?? '08:00'), String(options.workEnd ?? '17:00'), options.weekends === true, options.wallClock !== false)
   const slots = [slotOf(options.gauge1), slotOf(options.gauge2), slotOf(options.gauge3)] as const
   // Set once the plan has reported a 5-hour window, or any window, this
@@ -390,8 +370,7 @@ export const register: Register = (on, options) => {
   let tools = 0
 
   on('session.start', async ($, e, next) => {
-    theme = (await adoptRenamedTheme($)) ?? theme
-    await $.command.register({ name: 'speedometer', description: 'Open the context speedometer pane' })
+    await $.command.register({ name: 'gauge-cluster', description: 'Open the gauge cluster pane' })
     const seed = pick(await $.session.usage())
     await update($, usage, () => seed)
     await refresh($, seed.rateLimits, hours)
@@ -399,9 +378,9 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  on('command.run', { command: 'speedometer' }, async $ => {
+  on('command.run', { command: 'gauge-cluster' }, async $ => {
     await $.ui.open({ id: PANE, title: TITLE, focus: true })
-    return { text: 'Speedometer pane opened.' }
+    return { text: 'Gauge cluster pane opened.' }
   })
 
   on('session.measure', async ($, e, next) => {
@@ -441,7 +420,8 @@ export const register: Register = (on, options) => {
   on('tool.call', async ($, e, next) => {
     if (e.agentId !== undefined) {
       const id = e.agentId
-      await update($, agents, list => list.map(a => (a.id === id ? { ...a, tools: a.tools + 1 } : a)))
+      const tokens = await agentTokens($, id)
+      await update($, agents, list => list.map(a => (a.id === id ? { ...a, tools: a.tools + 1, tokens: tokens ?? a.tokens } : a)))
       return next(e)
     }
     tools += 1
@@ -460,23 +440,12 @@ export const register: Register = (on, options) => {
     return r
   }).catch(($, e, next) => next(e))
 
-  // Each model request of a subagent reports its input side: the agent's own
-  // context fill.
-  on('turn.step', async function* ($, e, next) {
-    const r = yield* next(e)
-    if (e.agentId !== undefined && r.usage) {
-      const id = e.agentId
-      const tokens = r.usage.input_tokens + r.usage.cache_read_input_tokens + r.usage.cache_creation_input_tokens
-      await update($, agents, list => list.map(a => (a.id === id ? { ...a, tokens } : a)))
-    }
-    return r
-  })
-
   on('turn.complete', async ($, e, next) => {
     if (e.agentId !== undefined) {
       const id = e.agentId
       const endedAt = await $.clock.now()
-      await update($, agents, list => list.map(a => (a.id === id ? { ...a, status: 'done', endedAt } : a)))
+      const tokens = await agentTokens($, id)
+      await update($, agents, list => list.map(a => (a.id === id ? { ...a, status: 'done', endedAt, tokens: tokens ?? a.tokens } : a)))
     } else {
       const lastMs = (await $.clock.now()) - startedAt
       await update($, turn, t => ({ count: t.count + 1, lastMs, tools }))

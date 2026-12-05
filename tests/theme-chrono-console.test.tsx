@@ -5,11 +5,11 @@ import { dials } from '../hooks/register'
 import { moment, rowCells, RR, RW, theme, TUBES } from '../hooks/themes/chrono-console'
 
 const PANE = {
-  plugin: 'speedometer',
+  plugin: 'gauge-cluster',
   component: 'Pane',
-  requestId: 'speedometer',
+  requestId: 'gauge-cluster',
   props: {
-    title: 'Speedometer',
+    title: 'Gauge cluster',
     isFocused: false,
     bodyColumns: 90,
     placement: 'dock',

@@ -5,11 +5,11 @@ import { dials } from '../hooks/register'
 import { BARW, barCells, BROWS, GW, roundCells } from '../hooks/themes/boost-screen'
 
 const PANE = {
-  plugin: 'speedometer',
+  plugin: 'gauge-cluster',
   component: 'Pane',
-  requestId: 'speedometer',
+  requestId: 'gauge-cluster',
   props: {
-    title: 'Speedometer',
+    title: 'Gauge cluster',
     isFocused: false,
     bodyColumns: 90,
     placement: 'dock',

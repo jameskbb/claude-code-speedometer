@@ -1,6 +1,6 @@
 # Support
 
-Speedometer is supported through GitHub, in this repository.
+Gauge cluster (`gauge-cluster`) is supported through GitHub, in this repository.
 
 - **Bugs and questions**: open an issue at
   <https://github.com/jameskbb/claude-code-speedometer/issues>. The bug
@@ -15,4 +15,4 @@ Speedometer is supported through GitHub, in this repository.
 
 The maintainer, GitHub user jameskbb, reads new issues and aims to reply
 within a week. Fixes ship as a new plugin version; `/plugin update
-speedometer` picks it up.
+gauge-cluster` picks it up.

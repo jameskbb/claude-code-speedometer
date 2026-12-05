@@ -23,7 +23,7 @@ export type SpeedoMode = 'idle' | 'working' | 'tool'
 
 declare module 'claude-code' {
   interface PluginState {
-    speedometer: {
+    'gauge-cluster': {
       usage: Shaped<SpeedoUsage | null>
       limits: Shaped<SpeedoLimit[] | null>
       agents: Shaped<SpeedoAgent[]>

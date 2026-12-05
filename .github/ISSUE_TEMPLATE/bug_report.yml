@@ -25,8 +25,8 @@ body:
   - type: input
     id: plugin-version
     attributes:
-      label: Speedometer version
-      description: The version shown by /plugin for speedometer.
+      label: gauge-cluster version
+      description: The version shown by /plugin for gauge-cluster.
     validations:
       required: true
   - type: input
