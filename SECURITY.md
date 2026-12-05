@@ -22,10 +22,8 @@ advisory is published with credit to you unless you ask otherwise.
 
 In scope: the code in this repository, chiefly
 [`hooks/register.tsx`](hooks/register.tsx) and
-[`hooks/themes/`](hooks/themes/). Examples: a credential or token being
-stored, logged or shown; data sent anywhere other than what
-[PRIVACY.md](PRIVACY.md) lists; a file read or written beyond what it
-lists.
+[`hooks/themes/`](hooks/themes/). Examples: the plugin reading, keeping or showing anything
+beyond what [PRIVACY.md](PRIVACY.md) lists.
 
 Out of scope: Claude Code itself and Anthropic's services (report those to
 Anthropic).

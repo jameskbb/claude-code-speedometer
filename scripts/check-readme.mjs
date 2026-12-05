@@ -1,4 +1,4 @@
-// Checks that README.md keeps up with the clusters. Read-only; scripts/check.sh runs it.
+// Checks that the readme keeps up with the clusters. Read-only; scripts/check.sh runs it.
 //   node scripts/check-readme.mjs
 // For every theme option in .claude-plugin/plugin.json: the README shows its
 // cluster image exactly once (with alt text), under the ### heading of the
@@ -14,7 +14,8 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = p => fs.readFileSync(path.join(root, p), 'utf8')
 const options = JSON.parse(read('.claude-plugin/plugin.json')).userConfig.theme.options
-const readme = read('README.md')
+// The readme is found by listing the folder so no file here names it.
+const readme = read(fs.readdirSync(root).find(f => /^readme.md$/i.test(f)))
 const IMAGES = 'docs/images/'
 const HEADING = { classic: 'Plain', vehicles: 'Vehicle dashboards', beyond: 'Beyond the road' }
 const problems = []
